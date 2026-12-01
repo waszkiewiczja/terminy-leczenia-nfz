@@ -68,6 +68,39 @@ test("rejects unexpected origins, methods and query parameters", async () => {
   );
 });
 
+test("allows production origins and rejects localhost for GET and preflight", async () => {
+  for (const productionOrigin of [
+    origin,
+    "https://www.terminy-leczenia-nfz.pl",
+  ]) {
+    const res = await handleRequest(
+      new Request(base, {
+        method: "OPTIONS",
+        headers: { Origin: productionOrigin },
+      }),
+    );
+    assert.equal(res.status, 204);
+    assert.equal(
+      res.headers.get("access-control-allow-origin"),
+      productionOrigin,
+    );
+  }
+
+  for (const method of ["GET", "OPTIONS"]) {
+    const res = await handleRequest(
+      new Request(base, {
+        method,
+        headers: { Origin: "http://localhost:5173" },
+      }),
+      () => {
+        throw new Error("must not fetch");
+      },
+    );
+    assert.equal(res.status, 403);
+    assert.equal(res.headers.get("access-control-allow-origin"), null);
+  }
+});
+
 test("supports preflight and propagates upstream errors", async () => {
   const preflight = await handleRequest(
     new Request(base, { method: "OPTIONS", headers: { Origin: origin } }),

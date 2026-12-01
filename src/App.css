@@ -97,10 +97,11 @@
   color: #dc2626;
 }
 
-.form-validation-message {
-  margin: 0.4rem 0 0;
-  color: #b91c1c;
+.form-hint {
+  margin: 0.4rem 0;
+  color: #475569;
   font-size: 0.85rem;
+  line-height: 1.4;
 }
 
 .form-group select,
@@ -121,7 +122,7 @@
   box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
 }
 
-.woj-checkboxes {
+.woj-radios {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
   gap: 0.25rem 0.75rem;
@@ -131,7 +132,7 @@
   background: #fff;
 }
 
-.woj-checkbox {
+.woj-radio {
   display: flex;
   align-items: center;
   gap: 0.35rem;
@@ -143,7 +144,7 @@
   margin-bottom: 0 !important;
 }
 
-.woj-checkbox input {
+.woj-radio input {
   accent-color: #3b82f6;
 }
 
@@ -234,6 +235,14 @@
   background: #e2e8f0;
 }
 
+.autocomplete input:disabled,
+.autocomplete-clear:disabled,
+.autocomplete-toggle:disabled {
+  background: #f1f5f9;
+  color: #64748b;
+  cursor: not-allowed;
+}
+
 .autocomplete-list {
   position: absolute;
   top: 100%;
@@ -255,6 +264,14 @@
   padding: 0.45rem 0.75rem;
   cursor: pointer;
   font-size: 0.9rem;
+}
+
+.autocomplete-option-description {
+  display: block;
+  margin-top: 0.15rem;
+  color: #475569;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
 }
 
 .autocomplete-list li:hover,
@@ -551,7 +568,7 @@ td.stabilny {
 
 /* Responsive - tablet */
 @media (max-width: 900px) {
-  .woj-checkboxes {
+  .woj-radios {
     grid-template-columns: repeat(3, 1fr);
   }
 }
@@ -577,14 +594,14 @@ td.stabilny {
     min-width: 0;
   }
 
-  .woj-checkboxes {
+  .woj-radios {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.2rem 0.5rem;
     padding: 0.4rem 0.55rem;
     font-size: 0.82rem;
   }
 
-  .woj-checkbox {
+  .woj-radio {
     min-width: 0;
     min-height: 24px;
     font-size: 0.82rem;
@@ -592,7 +609,7 @@ td.stabilny {
     overflow-wrap: anywhere;
   }
 
-  .woj-checkbox input {
+  .woj-radio input {
     flex: 0 0 18px;
     width: 18px;
     height: 18px;
@@ -648,7 +665,7 @@ td.stabilny {
 }
 
 @media (max-width: 390px) {
-  .woj-checkboxes {
+  .woj-radios {
     grid-template-columns: minmax(0, 1fr);
   }
 }

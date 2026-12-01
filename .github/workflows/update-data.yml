@@ -44,6 +44,10 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: node scripts/convert.js
 
+      - name: Verify service code catalog
+        if: steps.check.outputs.changed == 'true'
+        run: node --test tests/service-codes.test.mjs
+
       - name: Build app
         if: steps.check.outputs.changed == 'true'
         env:
@@ -60,7 +64,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dane/ public/dane/meta.json
+          git add dane/ public/dane/meta.json public/dane/service-codes.json public/dane/providers-by-city.json
           git commit -m "chore: update NFZ data $(date +%Y-%m-%d)" || exit 0
           git push
 

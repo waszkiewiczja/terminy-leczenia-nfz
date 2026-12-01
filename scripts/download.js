@@ -2,13 +2,10 @@ import fs from "fs";
 import path from "path";
 import https from "https";
 import http from "http";
+import { pathToFileURL } from "node:url";
 
 const DOWNLOAD_PAGE = "https://terminyleczenia.nfz.gov.pl/Download";
 const DANE_DIR = "dane";
-
-if (!fs.existsSync(DANE_DIR)) {
-  fs.mkdirSync(DANE_DIR, { recursive: true });
-}
 
 function get(url, redirectCount = 0) {
   return new Promise((resolve, reject) => {
@@ -65,7 +62,14 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+export function isUnchanged(body, oldSize, readPrevious) {
+  return oldSize === body.length && readPrevious().equals(body);
+}
+
 async function main() {
+  if (!fs.existsSync(DANE_DIR)) {
+    fs.mkdirSync(DANE_DIR, { recursive: true });
+  }
   console.log(`[${new Date().toISOString()}] Fetching download page...`);
   const { body: html } = await get(DOWNLOAD_PAGE);
   const page = html.toString("utf-8");
@@ -123,7 +127,7 @@ async function main() {
 
   console.log(`Found ${links.length} voivodeship files`);
 
-  // Get existing file sizes for change detection
+  // Get existing file sizes for logging and a fast preliminary comparison.
   const existing = {};
   if (fs.existsSync(DANE_DIR)) {
     for (const f of fs
@@ -166,7 +170,11 @@ async function main() {
     }
 
     const oldSize = existing[filename];
-    if (oldSize !== undefined && oldSize === body.length) {
+    if (
+      isUnchanged(body, oldSize, () =>
+        fs.readFileSync(path.join(DANE_DIR, filename)),
+      )
+    ) {
       console.log(`  Unchanged (${body.length} bytes)`);
       if (i < links.length - 1) {
         await sleep(2000);
@@ -190,7 +198,12 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href
+) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -12,15 +12,23 @@ export const pl = {
 
   // SearchForm
   labelWojewodztwo: "Województwo",
-  provinceLimitMessage: "Możesz wybrać maksymalnie 5 województw.",
+  provinceLimitMessage: "Wybierz jedno województwo.",
   labelSwiadczenie: "Jakiego świadczenia szukasz?",
+  servicePlaceholder: "Wpisz nazwę lub kod świadczenia NFZ...",
+  serviceCodesLabel: "Kody NFZ",
+  serviceCodesUnavailable:
+    "Nie udało się wczytać kodów świadczeń. Możesz wyszukiwać po nazwie.",
   labelMiejscowosc: "Miejscowość (opcjonalne)",
   labelPlacowka: "Placówka (opcjonalne)",
+  providersLoading: "Wczytywanie placówek dla miejscowości...",
+  providersUnavailable:
+    "Nie udało się wczytać placówek dla miejscowości. Odśwież stronę, aby spróbować ponownie.",
   placeholder: "Wpisz lub wybierz z listy...",
+  selectProvinceFirst: "Najpierw wybierz województwo",
   requiredField: "(wymagane)",
   clearField: "Wyczyść pole",
   toggleSuggestions: "Pokaż lub ukryj podpowiedzi",
-  moreSuggestions: (n: number) => `...i ${n} więcej — wpisz więcej liter`,
+  moreSuggestions: (n: number) => `...i ${n} więcej — wpisz więcej znaków`,
   labelDzieci: "Świadczenia udzielane dzieciom (opcjonalne)",
   btnSearch: "Szukaj",
   btnSearching: "Szukam...",
@@ -52,10 +60,10 @@ export const pl = {
   // HomeContent (also used for FAQPage JSON-LD)
   homeHowTitle: "Jak sprawdzić terminy leczenia NFZ?",
   homeHowSteps: [
-    "Zaznacz województwo, w którym chcesz się leczyć. Możesz wybrać maksymalnie 5 województw jednocześnie.",
-    "Wpisz nazwę świadczenia, np. rezonans magnetyczny, endoprotezoplastyka stawu kolanowego lub świadczenia z zakresu kardiologii, i wybierz je z listy podpowiedzi.",
+    "Wybierz jedno województwo, w którym chcesz się leczyć.",
+    "Wpisz nazwę świadczenia, np. rezonans magnetyczny, lub kod świadczenia NFZ i wybierz je z listy podpowiedzi.",
     "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom.",
-    "Kliknij „Szukaj”. Wyniki zawierają prognozowany czas oczekiwania podany przez NFZ, nazwę placówki, kategorię kolejki, adres oraz telefon. Kolejność dotyczy poszczególnych zapytań do NFZ i nie jest wspólnym rankingiem wszystkich wyników.",
+    "Kliknij „Szukaj”. Wyniki dla obu kategorii są wspólnie sortowane według prognozowanego czasu oczekiwania podanego przez NFZ. Porównanie miesięcy i lat jest przybliżone, a po załadowaniu kolejnych wyników kolejność może się zmienić.",
     "Zadzwoń do wybranej placówki, aby potwierdzić termin i zapisać się do kolejki. Na większość świadczeń potrzebne jest skierowanie.",
   ],
   homeCaseTitle: "Przypadek pilny a stabilny – co to znaczy?",
@@ -66,8 +74,8 @@ export const pl = {
   ],
   homeDataTitle: "Skąd pochodzą dane i jak często są aktualizowane?",
   homeDataParagraphs: [
-    "Dane o kolejkach pochodzą z publicznego API Narodowego Funduszu Zdrowia i są pobierane podczas wyszukiwania za pośrednictwem serwera proxy.",
-    "Informacje o kolejkach przekazują do NFZ same placówki, dlatego czas oczekiwania może się zmienić. Przed wizytą zawsze potwierdź termin telefonicznie w wybranej placówce.",
+    "Dane o kolejkach pochodzą z publicznego API Narodowego Funduszu Zdrowia i są pobierane podczas wyszukiwania.",
+    "Informacje o kolejkach przekazują do NFZ same placówki, dlatego czas oczekiwania może się zmienić. Zawsze potwierdź termin telefonicznie w wybranej placówce.",
   ],
 
   // Statystyka

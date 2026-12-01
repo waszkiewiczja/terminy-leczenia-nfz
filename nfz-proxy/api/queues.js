@@ -2,7 +2,6 @@ const upstreamUrl = "https://apinfz.nfz.gov.pl/app-itl-api-pcus/queues";
 const allowedOrigins = new Set([
   "https://terminy-leczenia-nfz.pl",
   "https://www.terminy-leczenia-nfz.pl",
-  "http://localhost:5173",
 ]);
 const allowedParams = new Set([
   "page",

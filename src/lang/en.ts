@@ -14,15 +14,23 @@ export const en: typeof pl = {
 
   // SearchForm
   labelWojewodztwo: "Province",
-  provinceLimitMessage: "You can select up to 5 provinces.",
+  provinceLimitMessage: "Select one province.",
   labelSwiadczenie: "What service are you looking for?",
+  servicePlaceholder: "Type a service name or NFZ service code...",
+  serviceCodesLabel: "NFZ codes",
+  serviceCodesUnavailable:
+    "Service codes could not be loaded. You can search by name.",
   labelMiejscowosc: "City (optional)",
   labelPlacowka: "Facility (optional)",
+  providersLoading: "Loading facilities for the selected city...",
+  providersUnavailable:
+    "Facilities for the selected city could not be loaded. Refresh the page to try again.",
   placeholder: "Type or select from list...",
+  selectProvinceFirst: "Select a province first",
   requiredField: "(required)",
   clearField: "Clear field",
   toggleSuggestions: "Show or hide suggestions",
-  moreSuggestions: (n: number) => `...and ${n} more — type more letters`,
+  moreSuggestions: (n: number) => `...and ${n} more — type more characters`,
   labelDzieci: "Services for children (optional)",
   btnSearch: "Search",
   btnSearching: "Searching...",
@@ -52,10 +60,10 @@ export const en: typeof pl = {
   // HomeContent (also used for FAQPage JSON-LD)
   homeHowTitle: "How to check NFZ treatment dates?",
   homeHowSteps: [
-    "Select the province where you want to be treated. You can select up to 5 provinces at once.",
-    "Type the name of the service, e.g. magnetic resonance imaging (rezonans magnetyczny), knee replacement (endoprotezoplastyka stawu kolanowego) or cardiology, and pick it from the suggestions.",
+    "Select one province where you want to be treated.",
+    "Type a service name, e.g. magnetic resonance imaging (rezonans magnetyczny), or an NFZ service code and pick a service from the suggestions.",
     "Optionally narrow the results down to a city, a specific facility or services for children.",
-    "Click “Search”. Results include the NFZ estimated waiting time, facility name, queue category, address and phone number. Ordering follows each individual NFZ query, not a combined ranking.",
+    "Click “Search”. Results for both case categories are sorted together by the NFZ estimated waiting time. Comparisons involving months and years are approximate, and the order may change when more results are loaded.",
     "Call the selected facility to confirm the date and join the queue. Most services require a referral.",
   ],
   homeCaseTitle: "Urgent vs. stable case – what does it mean?",

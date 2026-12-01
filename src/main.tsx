@@ -52,7 +52,8 @@ const app = (
   </StrictMode>
 );
 
-if (root.innerHTML.trim()) {
+// The development template contains only an SSR placeholder comment.
+if (root.firstElementChild) {
   hydrateRoot(root, app);
 } else {
   createRoot(root).render(app);

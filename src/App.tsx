@@ -90,9 +90,8 @@ function setMetaTag(
 
 function App() {
   const [meta, setMeta] = useState<Meta>(INITIAL_META);
-  const [filters, setFilters] = useState<SearchFilters>(
-    () => filtersFromParams() ?? EMPTY_FILTERS,
-  );
+  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const [paramsLoaded, setParamsLoaded] = useState(false);
   const [results, setResults] = useState<TerminRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -145,7 +144,7 @@ function App() {
   }
 
   const search = useCallback(async () => {
-    if (!filters.swiadczenie || filters.wojewodztwo.length === 0) return;
+    if (!filters.swiadczenie || filters.wojewodztwo.length !== 1) return;
 
     setLoading(true);
     setSearched(true);
@@ -201,11 +200,17 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (filtersFromParams() && !autoSearchDone.current) {
+    const initialFilters = filtersFromParams();
+    if (initialFilters) setFilters(initialFilters);
+    setParamsLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (paramsLoaded && filtersFromParams() && !autoSearchDone.current) {
       autoSearchDone.current = true;
       search();
     }
-  }, [search]);
+  }, [paramsLoaded, search]);
 
   useEffect(() => {
     if (typeof window === "undefined") return;

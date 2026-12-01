@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import type { Meta, SearchFilters } from "./types";
 import Autocomplete from "./Autocomplete";
 import { capitalizeWords, formatProviderDisplayName } from "./textFormat";
@@ -24,8 +24,6 @@ const EN_PROVINCE_NAMES: Record<string, string> = {
   ZACHODNIOPOMORSKIE: "West Pomeranian",
 };
 
-const MAX_SELECTED_PROVINCES = 5;
-
 function formatProvinceName(name: string, lang: "pl" | "en"): string {
   if (lang === "en") {
     return EN_PROVINCE_NAMES[name] ?? capitalizeWords(name);
@@ -33,12 +31,71 @@ function formatProvinceName(name: string, lang: "pl" | "en"): string {
   return capitalizeWords(name);
 }
 
-interface SearchFormProps {
+export interface SearchFormProps {
   meta: Meta;
   filters: SearchFilters;
   onFiltersChange: (filters: SearchFilters) => void;
   onSearch: () => void;
   loading: boolean;
+  serviceCodes?: Record<string, string[]>;
+}
+
+type LoadedCodes = {
+  services: string[];
+  codes: Record<string, string[]>;
+  failed: boolean;
+};
+
+type ProvidersByCity = Record<string, Record<string, string[]>>;
+
+async function loadServiceCodes(
+  services: string[],
+  signal: AbortSignal,
+): Promise<Record<string, string[]>> {
+  const response = await fetch(
+    `${import.meta.env.BASE_URL}dane/service-codes.json`,
+    {
+      signal,
+    },
+  );
+  if (!response.ok) throw new Error("Service catalog unavailable");
+  const catalog: unknown = await response.json();
+  if (!catalog || typeof catalog !== "object")
+    throw new Error("Invalid catalog");
+  const { version, servicesSha256, pairs } = catalog as Record<string, unknown>;
+  if (
+    version !== 1 ||
+    typeof servicesSha256 !== "string" ||
+    !Array.isArray(pairs)
+  ) {
+    throw new Error("Invalid catalog");
+  }
+  const hash = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(JSON.stringify(services)),
+  );
+  const actualHash = Array.from(new Uint8Array(hash), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+  if (actualHash !== servicesSha256) throw new Error("Catalog mismatch");
+
+  const codes: Record<string, string[]> = Object.create(null);
+  for (const pair of pairs) {
+    if (
+      !Array.isArray(pair) ||
+      pair.length !== 2 ||
+      typeof pair[0] !== "string" ||
+      !/^\d+$/.test(pair[0]) ||
+      !Number.isInteger(pair[1]) ||
+      pair[1] < 0 ||
+      pair[1] >= services.length
+    ) {
+      throw new Error("Invalid catalog pair");
+    }
+    const name = services[pair[1]];
+    (codes[name] ??= []).push(pair[0]);
+  }
+  return codes;
 }
 
 export const SearchForm = ({
@@ -47,46 +104,95 @@ export const SearchForm = ({
   onFiltersChange,
   onSearch,
   loading,
+  serviceCodes,
 }: SearchFormProps) => {
   const lang = useLang();
   const t = useT();
-  const provinceErrorId = useId();
-  const [provinceLimitReached, setProvinceLimitReached] = useState(false);
+  const provinceHintId = useId();
+  const provinceName = useId();
+  const serviceHintId = useId();
+  const providerHintId = useId();
+  const [loadedCodes, setLoadedCodes] = useState<LoadedCodes | null>(null);
+  const [providersByCity, setProvidersByCity] =
+    useState<ProvidersByCity | null>(null);
+  const [providersFailed, setProvidersFailed] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`${import.meta.env.BASE_URL}dane/providers-by-city.json`, {
+      signal: controller.signal,
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Provider catalog unavailable");
+        return response.json() as Promise<ProvidersByCity>;
+      })
+      .then((data) => {
+        if (!controller.signal.aborted) setProvidersByCity(data);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setProvidersFailed(true);
+      });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (serviceCodes || !meta.services.length) return;
+    const controller = new AbortController();
+    const services = meta.services;
+    loadServiceCodes(services, controller.signal)
+      .then((codes) => {
+        if (!controller.signal.aborted)
+          setLoadedCodes({ services, codes, failed: false });
+      })
+      .catch(() => {
+        if (!controller.signal.aborted)
+          setLoadedCodes({ services, codes: {}, failed: true });
+      });
+    return () => controller.abort();
+  }, [meta.services, serviceCodes]);
+
+  const currentLoadedCodes =
+    loadedCodes?.services === meta.services ? loadedCodes : null;
+  const codes = serviceCodes ?? currentLoadedCodes?.codes ?? {};
+  const serviceCodesFailed = !serviceCodes && currentLoadedCodes?.failed;
   const update = (patch: Partial<SearchFilters>) => {
     onFiltersChange({ ...filters, ...patch });
   };
+  const hasSelectedProvince = filters.wojewodztwo.length === 1;
 
   const cities =
-    filters.wojewodztwo.length > 0
+    filters.wojewodztwo.length === 1
       ? [
           ...new Set(filters.wojewodztwo.flatMap((w) => meta.cities[w] || [])),
         ].sort()
       : meta.allCities;
 
   const providersList =
-    filters.wojewodztwo.length > 0
-      ? [
-          ...new Set(
-            filters.wojewodztwo.flatMap((w) => meta.providers[w] || []),
-          ),
-        ].sort()
-      : meta.allProviders;
+    filters.wojewodztwo.length === 1 && filters.miejscowosc
+      ? (providersByCity?.[filters.wojewodztwo[0]]?.[filters.miejscowosc] ?? [])
+      : filters.wojewodztwo.length === 1
+        ? [
+            ...new Set(
+              filters.wojewodztwo.flatMap((w) => meta.providers[w] || []),
+            ),
+          ].sort()
+        : meta.allProviders;
 
   return (
     <form
       className="search-form"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!loading && filters.swiadczenie && filters.wojewodztwo.length > 0) {
-          trackSearch(filters, meta);
-        }
+        if (loading || !filters.swiadczenie || filters.wojewodztwo.length !== 1)
+          return;
+        trackSearch(filters, meta);
         onSearch();
       }}
     >
       <div className="form-row">
         <fieldset
           className="form-group province-group"
-          aria-describedby={provinceLimitReached ? provinceErrorId : undefined}
+          aria-describedby={provinceHintId}
         >
           <legend>
             {t.labelWojewodztwo}
@@ -96,80 +202,117 @@ export const SearchForm = ({
             </span>
             <span className="sr-only"> {t.requiredField}</span>
           </legend>
-          <div className="woj-checkboxes">
+          <p id={provinceHintId} className="form-hint">
+            {t.provinceLimitMessage}
+          </p>
+          <div className="woj-radios">
             {meta.wojewodztwa.map((w) => (
-              <label key={w} className="woj-checkbox">
+              <label key={w} className="woj-radio">
                 <input
-                  type="checkbox"
-                  checked={filters.wojewodztwo.includes(w)}
-                  onChange={(e) => {
-                    if (
-                      e.target.checked &&
-                      filters.wojewodztwo.length >= MAX_SELECTED_PROVINCES
-                    ) {
-                      setProvinceLimitReached(true);
-                      return;
-                    }
-                    const next = e.target.checked
-                      ? [...filters.wojewodztwo, w]
-                      : filters.wojewodztwo.filter((v) => v !== w);
-                    setProvinceLimitReached(false);
-                    update({ wojewodztwo: next, miejscowosc: "" });
-                  }}
+                  type="radio"
+                  name={provinceName}
+                  required
+                  checked={
+                    filters.wojewodztwo.length === 1 &&
+                    filters.wojewodztwo[0] === w
+                  }
+                  onChange={() =>
+                    update({ wojewodztwo: [w], miejscowosc: "", szpital: "" })
+                  }
                 />
                 {formatProvinceName(w, lang)}
               </label>
             ))}
           </div>
-          {provinceLimitReached && (
-            <p
-              id={provinceErrorId}
-              className="form-validation-message"
-              role="alert"
-            >
-              {t.provinceLimitMessage}
-            </p>
-          )}
         </fieldset>
       </div>
 
       <div className="form-row">
-        <Autocomplete
-          required
-          label={
-            <>
-              {t.labelSwiadczenie}
-              <span className="required-asterisk"> *</span>
-            </>
-          }
-          options={meta.services}
-          value={filters.swiadczenie}
-          onChange={(v) => update({ swiadczenie: v })}
-          placeholder={t.placeholder}
-          displayTransform={capitalizeWords}
-        />
+        <div>
+          <Autocomplete
+            required
+            label={
+              <>
+                {t.labelSwiadczenie}
+                <span className="required-asterisk" aria-hidden="true">
+                  {" "}
+                  *
+                </span>
+                <span className="sr-only"> {t.requiredField}</span>
+              </>
+            }
+            options={meta.services}
+            value={filters.swiadczenie}
+            onChange={(v) => update({ swiadczenie: v })}
+            placeholder={t.servicePlaceholder}
+            describedBy={serviceCodesFailed ? serviceHintId : undefined}
+            displayTransform={capitalizeWords}
+            matchesOption={(name, query) =>
+              name.toLowerCase().includes(query.toLowerCase()) ||
+              (codes[name] ?? []).some((code) => code.includes(query))
+            }
+            getOptionDescription={(name) =>
+              codes[name]?.length
+                ? `${t.serviceCodesLabel}: ${codes[name].join(", ")}`
+                : null
+            }
+          />
+          {serviceCodesFailed && (
+            <p id={serviceHintId} className="form-hint">
+              {t.serviceCodesUnavailable}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="form-row">
         <Autocomplete
+          key={filters.wojewodztwo.join(",")}
           label={t.labelMiejscowosc}
           options={cities}
           value={filters.miejscowosc}
-          onChange={(v) => update({ miejscowosc: v })}
-          placeholder={t.placeholder}
+          onChange={(v) =>
+            update({
+              miejscowosc: v,
+              ...(v !== filters.miejscowosc ? { szpital: "" } : {}),
+            })
+          }
+          disabled={!hasSelectedProvince}
+          placeholder={
+            hasSelectedProvince ? t.placeholder : t.selectProvinceFirst
+          }
           displayTransform={capitalizeWords}
         />
       </div>
 
       <div className="form-row">
-        <Autocomplete
-          label={t.labelPlacowka}
-          options={providersList}
-          value={filters.szpital}
-          onChange={(v) => update({ szpital: v })}
-          placeholder={t.placeholder}
-          displayTransform={formatProviderDisplayName}
-        />
+        <div>
+          <Autocomplete
+            key={JSON.stringify([filters.wojewodztwo, filters.miejscowosc])}
+            label={t.labelPlacowka}
+            options={providersList}
+            value={filters.szpital}
+            onChange={(v) => update({ szpital: v })}
+            disabled={
+              !hasSelectedProvince ||
+              (Boolean(filters.miejscowosc) && !providersByCity)
+            }
+            describedBy={
+              filters.miejscowosc && !providersByCity
+                ? providerHintId
+                : undefined
+            }
+            placeholder={
+              hasSelectedProvince ? t.placeholder : t.selectProvinceFirst
+            }
+            displayTransform={formatProviderDisplayName}
+          />
+          {filters.miejscowosc && !providersByCity && (
+            <p id={providerHintId} className="form-hint" role="status">
+              {providersFailed ? t.providersUnavailable : t.providersLoading}
+            </p>
+          )}
+        </div>
       </div>
 
       <div className="form-row">
@@ -189,7 +332,7 @@ export const SearchForm = ({
         type="submit"
         className="btn-search"
         disabled={
-          loading || !filters.swiadczenie || filters.wojewodztwo.length === 0
+          loading || !filters.swiadczenie || filters.wojewodztwo.length !== 1
         }
       >
         {loading ? t.btnSearching : t.btnSearch}

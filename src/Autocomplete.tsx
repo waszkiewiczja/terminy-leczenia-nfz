@@ -8,7 +8,11 @@ interface AutocompleteProps {
   placeholder?: string;
   label: ReactNode;
   required?: boolean;
+  disabled?: boolean;
   displayTransform?: (s: string) => string;
+  matchesOption?: (option: string, query: string) => boolean;
+  getOptionDescription?: (option: string) => ReactNode;
+  describedBy?: string;
 }
 
 export default function Autocomplete({
@@ -18,7 +22,11 @@ export default function Autocomplete({
   placeholder = "",
   label,
   required = false,
+  disabled = false,
   displayTransform,
+  matchesOption,
+  getOptionDescription,
+  describedBy,
 }: AutocompleteProps) {
   const t = useT();
   const id = useId();
@@ -54,10 +62,14 @@ export default function Autocomplete({
   }, []);
 
   const filtered = inputValue
-    ? options.filter((o) => o.toLowerCase().includes(inputValue.toLowerCase()))
+    ? options.filter((o) =>
+        matchesOption
+          ? matchesOption(o, inputValue)
+          : o.toLowerCase().includes(inputValue.toLowerCase()),
+      )
     : options;
   const visibleOptions = filtered.slice(0, 100);
-  const expanded = open && visibleOptions.length > 0;
+  const expanded = !disabled && open && visibleOptions.length > 0;
   const activeOption = expanded ? visibleOptions[activeIndex] : undefined;
 
   useEffect(() => {
@@ -94,6 +106,7 @@ export default function Autocomplete({
           id={id}
           ref={inputRef}
           type="text"
+          disabled={disabled}
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={expanded}
@@ -102,6 +115,7 @@ export default function Autocomplete({
             activeOption ? `${id}-option-${activeIndex}` : undefined
           }
           aria-required={required || undefined}
+          aria-describedby={describedBy}
           autoComplete="off"
           value={display(inputValue)}
           placeholder={placeholder}
@@ -130,9 +144,12 @@ export default function Autocomplete({
                   ? Math.min(current + 1, visibleOptions.length - 1)
                   : Math.max(current - 1, 0);
               });
-            } else if (e.key === "Enter" && activeOption) {
+            } else if (
+              e.key === "Enter" &&
+              (activeOption || (expanded && filtered.length === 1))
+            ) {
               e.preventDefault();
-              selectOption(activeOption);
+              selectOption(activeOption ?? filtered[0]);
             } else if (e.key === "Escape" && open) {
               e.preventDefault();
               setOpen(false);
@@ -144,6 +161,7 @@ export default function Autocomplete({
           <button
             type="button"
             className="autocomplete-clear"
+            disabled={disabled}
             onClick={() => {
               setInputValue("");
               onChange("");
@@ -158,6 +176,7 @@ export default function Autocomplete({
         <button
           type="button"
           className="autocomplete-toggle"
+          disabled={disabled}
           onMouseDown={(e) => e.preventDefault()}
           onClick={() => {
             inputRef.current?.focus();
@@ -178,27 +197,35 @@ export default function Autocomplete({
           aria-labelledby={`${id}-label`}
           className="autocomplete-list"
         >
-          {visibleOptions.map((opt, index) => (
-            <li
-              key={opt}
-              id={`${id}-option-${index}`}
-              role="option"
-              aria-selected={
-                index === activeIndex || (activeIndex < 0 && opt === value)
-              }
-              className={
-                index === activeIndex
-                  ? "active"
-                  : activeIndex < 0 && opt === value
-                    ? "selected"
-                    : ""
-              }
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => selectOption(opt)}
-            >
-              {display(opt)}
-            </li>
-          ))}
+          {visibleOptions.map((opt, index) => {
+            const description = getOptionDescription?.(opt);
+            return (
+              <li
+                key={opt}
+                id={`${id}-option-${index}`}
+                role="option"
+                aria-selected={
+                  index === activeIndex || (activeIndex < 0 && opt === value)
+                }
+                className={
+                  index === activeIndex
+                    ? "active"
+                    : activeIndex < 0 && opt === value
+                      ? "selected"
+                      : ""
+                }
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => selectOption(opt)}
+              >
+                <span>{display(opt)}</span>
+                {description && (
+                  <span className="autocomplete-option-description">
+                    {description}
+                  </span>
+                )}
+              </li>
+            );
+          })}
           {filtered.length > 100 && (
             <li className="more" role="presentation">
               {t.moreSuggestions(filtered.length - 100)}
