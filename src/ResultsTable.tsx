@@ -46,13 +46,14 @@ export function ResultsStatus({
   );
 }
 
-function buildShareUrl(filters: SearchFilters): string {
+export function buildShareUrl(filters: SearchFilters): string {
   const p = new URLSearchParams();
   if (filters.swiadczenie) p.set("s", filters.swiadczenie);
   filters.wojewodztwo.forEach((w) => p.append("w", w));
   if (filters.miejscowosc) p.set("m", filters.miejscowosc);
   if (filters.szpital) p.set("p", filters.szpital);
   if (filters.dzieci) p.set("d", "1");
+  if (filters.pilny) p.set("c", "2");
   const base = window.location.origin + window.location.pathname;
   return `${base}?${p.toString()}`;
 }

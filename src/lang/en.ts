@@ -14,7 +14,6 @@ export const en: typeof pl = {
 
   // SearchForm
   labelWojewodztwo: "Province",
-  provinceLimitMessage: "Select one province.",
   labelSwiadczenie: "What service are you looking for?",
   servicePlaceholder: "Type a service name or NFZ service code...",
   serviceCodesLabel: "NFZ codes",
@@ -31,6 +30,7 @@ export const en: typeof pl = {
   clearField: "Clear field",
   toggleSuggestions: "Show or hide suggestions",
   moreSuggestions: (n: number) => `...and ${n} more — type more characters`,
+  labelPilny: "Urgent case",
   labelDzieci: "Services for children (optional)",
   btnSearch: "Search",
   btnSearching: "Searching...",
@@ -62,8 +62,8 @@ export const en: typeof pl = {
   homeHowSteps: [
     "Select one province where you want to be treated.",
     "Type a service name, e.g. magnetic resonance imaging (rezonans magnetyczny), or an NFZ service code and pick a service from the suggestions.",
-    "Optionally narrow the results down to a city, a specific facility or services for children.",
-    "Click “Search”. Results for both case categories are sorted together by the NFZ estimated waiting time. Comparisons involving months and years are approximate, and the order may change when more results are loaded.",
+    "Optionally narrow the results down to a city, a specific facility or services for children. Stable cases are searched by default; select “Urgent case” to search for urgent cases.",
+    "Click “Search”. Results are sorted by the NFZ estimated waiting time. Comparisons involving months and years are approximate, and the order may change when more results are loaded.",
     "Call the selected facility to confirm the date and join the queue. Most services require a referral.",
   ],
   homeCaseTitle: "Urgent vs. stable case – what does it mean?",

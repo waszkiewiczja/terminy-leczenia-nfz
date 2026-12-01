@@ -8,11 +8,10 @@ export const pl = {
   appAlt: "Logo Terminy Leczenia NFZ",
   appH1: "Aktualne Terminy Leczenia NFZ",
   appLead:
-    "Sprawdź aktualne terminy leczenia NFZ w Polsce i znajdź najbliższy wolny termin wizyty lub zabiegu według świadczenia, województwa, miasta czy placówki.",
+    "Sprawdź aktualne terminy leczenia NFZ w Polsce i znajdź najbliższy wolny termin wizyty lub zabiegu filtrując według województwa i świadczenia, oraz opcjonalnie miasta czy placówki.",
 
   // SearchForm
   labelWojewodztwo: "Województwo",
-  provinceLimitMessage: "Wybierz jedno województwo.",
   labelSwiadczenie: "Jakiego świadczenia szukasz?",
   servicePlaceholder: "Wpisz nazwę lub kod świadczenia NFZ...",
   serviceCodesLabel: "Kody NFZ",
@@ -29,6 +28,7 @@ export const pl = {
   clearField: "Wyczyść pole",
   toggleSuggestions: "Pokaż lub ukryj podpowiedzi",
   moreSuggestions: (n: number) => `...i ${n} więcej — wpisz więcej znaków`,
+  labelPilny: "Przypadek pilny",
   labelDzieci: "Świadczenia udzielane dzieciom (opcjonalne)",
   btnSearch: "Szukaj",
   btnSearching: "Szukam...",
@@ -61,8 +61,8 @@ export const pl = {
   homeHowSteps: [
     "Wybierz jedno województwo, w którym chcesz się leczyć.",
     "Wpisz nazwę świadczenia, np. rezonans magnetyczny, lub kod świadczenia NFZ i wybierz je z listy podpowiedzi.",
-    "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom.",
-    "Kliknij „Szukaj”. Wyniki dla obu kategorii medycznych — przypadków stabilnych i pilnych — są wspólnie sortowane według prognozowanego czasu oczekiwania podanego przez NFZ. Porównanie miesięcy i lat jest przybliżone, a po załadowaniu kolejnych wyników kolejność może się zmienić.",
+    "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom. Domyślnie wyszukiwane są przypadki stabilne; zaznacz „Przypadek pilny”, aby wyszukać przypadki pilne.",
+    "Kliknij „Szukaj”. Wyniki są sortowane według prognozowanego czasu oczekiwania podanego przez NFZ. Porównanie miesięcy i lat jest przybliżone, a po załadowaniu kolejnych wyników kolejność może się zmienić.",
     "Zadzwoń do wybranej placówki, aby potwierdzić termin i zapisać się do kolejki. Na większość świadczeń potrzebne jest skierowanie.",
   ],
   homeCaseTitle: "Przypadek pilny a stabilny – co to znaczy?",

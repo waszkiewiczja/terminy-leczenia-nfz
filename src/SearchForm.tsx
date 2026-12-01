@@ -108,7 +108,6 @@ export const SearchForm = ({
 }: SearchFormProps) => {
   const lang = useLang();
   const t = useT();
-  const provinceHintId = useId();
   const provinceName = useId();
   const serviceHintId = useId();
   const providerHintId = useId();
@@ -190,10 +189,7 @@ export const SearchForm = ({
       }}
     >
       <div className="form-row">
-        <fieldset
-          className="form-group province-group"
-          aria-describedby={provinceHintId}
-        >
+        <fieldset className="form-group province-group">
           <legend>
             {t.labelWojewodztwo}
             <span className="required-asterisk" aria-hidden="true">
@@ -202,9 +198,6 @@ export const SearchForm = ({
             </span>
             <span className="sr-only"> {t.requiredField}</span>
           </legend>
-          <p id={provinceHintId} className="form-hint">
-            {t.provinceLimitMessage}
-          </p>
           <div className="woj-radios">
             {meta.wojewodztwa.map((w) => (
               <label key={w} className="woj-radio">
@@ -312,6 +305,19 @@ export const SearchForm = ({
               {providersFailed ? t.providersUnavailable : t.providersLoading}
             </p>
           )}
+        </div>
+      </div>
+
+      <div className="form-row">
+        <div className="form-group checkbox-group">
+          <label>
+            <input
+              type="checkbox"
+              checked={filters.pilny}
+              onChange={(e) => update({ pilny: e.target.checked })}
+            />
+            {t.labelPilny}
+          </label>
         </div>
       </div>
 

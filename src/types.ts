@@ -24,6 +24,7 @@ export interface Meta {
 
 export interface SearchFilters {
   dzieci: boolean;
+  pilny: boolean;
   swiadczenie: string;
   wojewodztwo: string[];
   miejscowosc: string;

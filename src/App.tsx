@@ -13,6 +13,7 @@ import "./App.css";
 
 const EMPTY_FILTERS: SearchFilters = {
   dzieci: false,
+  pilny: false,
   swiadczenie: "",
   wojewodztwo: [],
   miejscowosc: "",
@@ -53,20 +54,18 @@ type ComboState = {
   pending?: Awaited<ReturnType<typeof fetchQueuesPage>>;
 };
 
-function buildCombos(filters: SearchFilters): FetchQueuesParams[] {
+export function buildCombos(filters: SearchFilters): FetchQueuesParams[] {
   const result: FetchQueuesParams[] = [];
   for (const woj of filters.wojewodztwo) {
     const code = getProvinceCode(woj);
     if (!code) continue;
-    for (const caseType of [1, 2]) {
-      result.push({
-        caseType,
-        province: code,
-        benefit: filters.swiadczenie,
-        locality: filters.miejscowosc || undefined,
-        provider: filters.szpital || undefined,
-      });
-    }
+    result.push({
+      caseType: filters.pilny ? 2 : 1,
+      province: code,
+      benefit: filters.swiadczenie,
+      locality: filters.miejscowosc || undefined,
+      provider: filters.szpital || undefined,
+    });
   }
   return result;
 }

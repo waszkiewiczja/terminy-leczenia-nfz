@@ -10,5 +10,6 @@ export function filtersFromParams(): SearchFilters | null {
     miejscowosc: p.get("m") ?? "",
     szpital: p.get("p") ?? "",
     dzieci: p.get("d") === "1",
+    pilny: p.get("c") === "2",
   };
 }
