@@ -36,8 +36,7 @@ export const pl = {
   // ResultsTable
   loading: "Ładowanie danych...",
   noResults: "Brak wyników. Zmień kryteria wyszukiwania.",
-  apiError:
-    "Nie udało się pobrać części lub wszystkich wyników z NFZ. Spróbuj ponownie.",
+  apiError: "Nie udało się pobrać wszystkich wyników z NFZ. Spróbuj ponownie.",
   copyBtn: "Kopiuj (udostępnij)",
   copiedBtn: "Skopiowano!",
   copyTitle: "Kopiuj wyszukiwanie",
@@ -54,7 +53,7 @@ export const pl = {
   children: "dzieci",
   phone: "Telefon",
   loadMore: "Załaduj więcej wyników",
-  retryResults: "Ponów i załaduj wyniki",
+  retryResults: "Ponów pobieranie",
   loadingMore: "Ładowanie...",
 
   // HomeContent (also used for FAQPage JSON-LD)

@@ -46,7 +46,12 @@ const INITIAL_META: Meta = {
   allProviders: [],
 };
 
-type ComboState = { params: FetchQueuesParams; page: number; hasMore: boolean };
+type ComboState = {
+  params: FetchQueuesParams;
+  page: number;
+  hasMore: boolean;
+  pending?: Awaited<ReturnType<typeof fetchQueuesPage>>;
+};
 
 function buildCombos(filters: SearchFilters): FetchQueuesParams[] {
   const result: FetchQueuesParams[] = [];
@@ -100,6 +105,8 @@ function App() {
   const [searched, setSearched] = useState(false);
   const autoSearchDone = useRef(false);
   const combosRef = useRef<ComboState[]>([]);
+  const searchFiltersRef = useRef<SearchFilters | null>(null);
+  const searchIdRef = useRef(0);
 
   function filterRecord(record: TerminRecord, f: SearchFilters): boolean {
     if (f.dzieci && !record.dzieci) return false;
@@ -115,38 +122,46 @@ function App() {
     failed: boolean;
   }> {
     const fetches = combos
-      .filter((c) => c.hasMore)
+      .filter((c) => c.hasMore && !c.pending)
       .map((c) =>
         fetchQueuesPage(c.params, c.page)
-          .then((res) => ({ combo: c, res, failed: false }))
-          .catch(() => ({ combo: c, res: null, failed: true })),
+          .then((res) => ({ combo: c, res }))
+          .catch(() => ({ combo: c, res: null })),
       );
 
     const settled = await Promise.all(fetches);
-    const records: TerminRecord[] = [];
-
-    const updatedCombos = combos.map((c) => {
+    const pendingCombos = combos.map((c) => {
       const found = settled.find((s) => s.combo === c);
-      if (!found) return c;
-      if (!found.res) return c;
-      for (const entry of found.res.entries) {
+      return found?.res ? { ...c, pending: found.res } : c;
+    });
+    const failed = pendingCombos.some((c) => c.hasMore && !c.pending);
+    if (failed) return { records: [], updatedCombos: pendingCombos, failed };
+
+    const records: TerminRecord[] = [];
+    const updatedCombos = pendingCombos.map((c) => {
+      if (!c.pending) return c;
+      for (const entry of c.pending.entries) {
         const record = mapQueueToRecord(entry);
         if (filterRecord(record, f)) records.push(record);
       }
-      return { ...c, page: c.page + 1, hasMore: found.res.hasMore };
+      return {
+        ...c,
+        page: c.page + 1,
+        hasMore: c.pending.hasMore,
+        pending: undefined,
+      };
     });
 
-    return {
-      records,
-      updatedCombos,
-      failed: settled.some((item) => item.failed),
-    };
+    return { records, updatedCombos, failed };
   }
 
   const search = useCallback(async () => {
     if (!filters.swiadczenie || filters.wojewodztwo.length !== 1) return;
 
+    const searchId = ++searchIdRef.current;
+    searchFiltersRef.current = filters;
     setLoading(true);
+    setLoadingMore(false);
     setSearched(true);
     setResults([]);
     setHasMoreApi(false);
@@ -162,6 +177,7 @@ function App() {
       initialCombos,
       filters,
     );
+    if (searchId !== searchIdRef.current) return;
     combosRef.current = updatedCombos;
 
     setResults(sortResults(records));
@@ -171,17 +187,21 @@ function App() {
   }, [filters]);
 
   const loadMore = useCallback(async () => {
+    const searchFilters = searchFiltersRef.current;
+    if (!searchFilters) return;
+    const searchId = searchIdRef.current;
     setLoadingMore(true);
     const { records, updatedCombos, failed } = await fetchPage(
       combosRef.current,
-      filters,
+      searchFilters,
     );
+    if (searchId !== searchIdRef.current) return;
     combosRef.current = updatedCombos;
     setResults((prev) => sortResults([...prev, ...records]));
     setHasMoreApi(updatedCombos.some((c) => c.hasMore));
     setApiError(failed);
     setLoadingMore(false);
-  }, [filters]);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -252,7 +272,7 @@ function App() {
         <ResultsTable
           results={results}
           loading={loading}
-          filters={filters}
+          filters={searchFiltersRef.current ?? filters}
           hasMoreApi={hasMoreApi}
           loadingMore={loadingMore}
           apiError={apiError}

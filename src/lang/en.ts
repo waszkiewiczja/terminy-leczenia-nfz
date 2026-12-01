@@ -38,7 +38,7 @@ export const en: typeof pl = {
   // ResultsTable
   loading: "Loading...",
   noResults: "No results found. Try different search criteria.",
-  apiError: "Some or all NFZ results could not be loaded. Please try again.",
+  apiError: "Not all NFZ results could be loaded. Please try again.",
   copyBtn: "Copy",
   copiedBtn: "Copied!",
   copyTitle: "Copy results link",
@@ -54,7 +54,7 @@ export const en: typeof pl = {
   children: "children",
   phone: "Phone",
   loadMore: "Load more results",
-  retryResults: "Retry and load results",
+  retryResults: "Retry",
   loadingMore: "Loading...",
 
   // HomeContent (also used for FAQPage JSON-LD)

@@ -85,7 +85,27 @@ export const ResultsTable = ({
     );
   }
 
-  if (results.length === 0 && !hasMoreApi && !apiError) {
+  if (apiError) {
+    return (
+      <div className="results-info">
+        {loadingMore ? (
+          <>
+            <span className="spinner" />
+            {t.loadingMore}
+          </>
+        ) : (
+          <>
+            <p role="alert">{t.apiError}</p>
+            <button className="page-btn load-more-btn" onClick={onLoadMore}>
+              {t.retryResults}
+            </button>
+          </>
+        )}
+      </div>
+    );
+  }
+
+  if (results.length === 0 && !hasMoreApi) {
     return <div className="results-info">{t.noResults}</div>;
   }
 
@@ -95,11 +115,6 @@ export const ResultsTable = ({
 
   return (
     <div className="results">
-      {apiError && (
-        <p className="results-info" role="alert">
-          {t.apiError}
-        </p>
-      )}
       <div className="results-header">
         <button className="copy-btn" onClick={handleCopy} title={t.copyTitle}>
           {copied ? t.copiedBtn : t.copyBtn}
@@ -286,8 +301,6 @@ export const ResultsTable = ({
                 <span className="spinner" />
                 {t.loadingMore}
               </>
-            ) : apiError ? (
-              t.retryResults
             ) : (
               t.loadMore
             )}
