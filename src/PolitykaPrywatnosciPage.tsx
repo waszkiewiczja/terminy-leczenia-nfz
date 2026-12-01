@@ -5,7 +5,7 @@ export function PolitykaPrywatnosciPage() {
     <main className="legal-page">
       <article>
         <h1>Polityka prywatności serwisu terminy-leczenia-nfz.pl</h1>
-        <p className="legal-updated">Data ostatniej aktualizacji: 22.11.2026</p>
+        <p className="legal-updated">Data ostatniej aktualizacji: 01.12.2026</p>
 
         <h2>1. Administrator danych</h2>
         <p>
@@ -52,6 +52,12 @@ export function PolitykaPrywatnosciPage() {
           infrastruktura IT), w zakresie niezbędnym do utrzymania Serwisu. W
           przypadku zgody na analitykę dane otrzymuje również dostawca Google
           Analytics; przetwarzanie może obejmować transfer danych poza EOG.
+        </p>
+        <p>
+          Zapytania o kolejki są przekazywane przez usługę Vercel do API NFZ.
+          Obejmują wybrane świadczenie i pozostałe filtry, które mogą ujawniać
+          informacje o zdrowiu. Dostawca infrastruktury może przetwarzać dane
+          techniczne, w tym adres IP i adres zapytania.
         </p>
 
         <h2>5. Okres przechowywania danych</h2>

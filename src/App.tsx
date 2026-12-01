@@ -97,6 +97,7 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [hasMoreApi, setHasMoreApi] = useState(false);
+  const [apiError, setApiError] = useState(false);
   const [searched, setSearched] = useState(false);
   const autoSearchDone = useRef(false);
   const combosRef = useRef<ComboState[]>([]);
@@ -109,13 +110,17 @@ function App() {
   async function fetchPage(
     combos: ComboState[],
     f: SearchFilters,
-  ): Promise<{ records: TerminRecord[]; updatedCombos: ComboState[] }> {
+  ): Promise<{
+    records: TerminRecord[];
+    updatedCombos: ComboState[];
+    failed: boolean;
+  }> {
     const fetches = combos
       .filter((c) => c.hasMore)
       .map((c) =>
         fetchQueuesPage(c.params, c.page)
-          .then((res) => ({ combo: c, res }))
-          .catch(() => ({ combo: c, res: { entries: [], hasMore: false } })),
+          .then((res) => ({ combo: c, res, failed: false }))
+          .catch(() => ({ combo: c, res: null, failed: true })),
       );
 
     const settled = await Promise.all(fetches);
@@ -124,6 +129,7 @@ function App() {
     const updatedCombos = combos.map((c) => {
       const found = settled.find((s) => s.combo === c);
       if (!found) return c;
+      if (!found.res) return c;
       for (const entry of found.res.entries) {
         const record = mapQueueToRecord(entry);
         if (filterRecord(record, f)) records.push(record);
@@ -131,7 +137,11 @@ function App() {
       return { ...c, page: c.page + 1, hasMore: found.res.hasMore };
     });
 
-    return { records, updatedCombos };
+    return {
+      records,
+      updatedCombos,
+      failed: settled.some((item) => item.failed),
+    };
   }
 
   const search = useCallback(async () => {
@@ -141,6 +151,7 @@ function App() {
     setSearched(true);
     setResults([]);
     setHasMoreApi(false);
+    setApiError(false);
 
     const initialCombos: ComboState[] = buildCombos(filters).map((params) => ({
       params,
@@ -148,23 +159,28 @@ function App() {
       hasMore: true,
     }));
 
-    const { records, updatedCombos } = await fetchPage(initialCombos, filters);
+    const { records, updatedCombos, failed } = await fetchPage(
+      initialCombos,
+      filters,
+    );
     combosRef.current = updatedCombos;
 
     setResults(sortResults(records));
     setHasMoreApi(updatedCombos.some((c) => c.hasMore));
+    setApiError(failed);
     setLoading(false);
   }, [filters]);
 
   const loadMore = useCallback(async () => {
     setLoadingMore(true);
-    const { records, updatedCombos } = await fetchPage(
+    const { records, updatedCombos, failed } = await fetchPage(
       combosRef.current,
       filters,
     );
     combosRef.current = updatedCombos;
     setResults((prev) => sortResults([...prev, ...records]));
     setHasMoreApi(updatedCombos.some((c) => c.hasMore));
+    setApiError(failed);
     setLoadingMore(false);
   }, [filters]);
 
@@ -225,6 +241,7 @@ function App() {
         loading={loading}
         loadingMore={loadingMore}
         results={results}
+        apiError={apiError}
       />
       {searched && (
         <ResultsTable
@@ -233,6 +250,7 @@ function App() {
           filters={filters}
           hasMoreApi={hasMoreApi}
           loadingMore={loadingMore}
+          apiError={apiError}
           onLoadMore={loadMore}
         />
       )}

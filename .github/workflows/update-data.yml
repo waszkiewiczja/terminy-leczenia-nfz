@@ -46,7 +46,14 @@ jobs:
 
       - name: Build app
         if: steps.check.outputs.changed == 'true'
-        run: npm run build
+        env:
+          VITE_NFZ_PROXY_URL: ${{ vars.VITE_NFZ_PROXY_URL }}
+        run: |
+          if [ -z "$VITE_NFZ_PROXY_URL" ]; then
+            echo "Set the VITE_NFZ_PROXY_URL repository variable before deploying."
+            exit 1
+          fi
+          npm run build
 
       - name: Commit updated data
         if: steps.check.outputs.changed == 'true'

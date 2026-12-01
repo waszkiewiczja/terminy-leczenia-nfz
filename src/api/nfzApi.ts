@@ -1,6 +1,8 @@
 import { QueueEntry } from "../types";
 
-const API_BASE = "https://api.nfz.gov.pl/app-itl-api";
+const PROXY_BASE = import.meta.env.DEV
+  ? "/nfz-api"
+  : import.meta.env.VITE_NFZ_PROXY_URL?.replace(/\/+$/, "");
 
 const PROVINCE_CODES: Record<string, string> = {
   DOLNOŚLĄSKIE: "01",
@@ -24,7 +26,7 @@ const PROVINCE_CODES: Record<string, string> = {
 interface ApiResponse<T> {
   meta: { count: number; page: number; limit: number };
   links: { next: string | null };
-  data: T[];
+  data: T[] | null;
 }
 
 export interface FetchQueuesParams {
@@ -55,18 +57,21 @@ export async function fetchQueuesPage(
   if (params.locality) searchParams.set("locality", params.locality);
   if (params.provider) searchParams.set("provider", params.provider);
 
-  const url = `${API_BASE}/queues?${searchParams}`;
+  if (!PROXY_BASE) throw new Error("NFZ proxy is not configured");
+  const url = `${PROXY_BASE}/queues?${searchParams}`;
   const res = await fetch(url);
   if (!res.ok) throw new Error(`Queues API error: ${res.status}`);
   const data: ApiResponse<QueueEntry> = await res.json();
   return {
-    entries: data.data,
+    entries: data.data ?? [],
     hasMore: !!data.links.next,
   };
 }
 
 /** Legacy: fetch all pages (used by prerender/scripts) */
-export async function fetchQueues(params: FetchQueuesParams): Promise<QueueEntry[]> {
+export async function fetchQueues(
+  params: FetchQueuesParams,
+): Promise<QueueEntry[]> {
   const all: QueueEntry[] = [];
   let page = 1;
   const limit = 25;

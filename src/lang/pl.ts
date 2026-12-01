@@ -28,6 +28,8 @@ export const pl = {
   // ResultsTable
   loading: "Ładowanie danych...",
   noResults: "Brak wyników. Zmień kryteria wyszukiwania.",
+  apiError:
+    "Nie udało się pobrać części lub wszystkich wyników z NFZ. Spróbuj ponownie.",
   copyBtn: "Kopiuj (udostępnij)",
   copiedBtn: "Skopiowano!",
   copyTitle: "Kopiuj wyszukiwanie",
@@ -35,9 +37,8 @@ export const pl = {
     `Znaleziono: ${n} wyników - ${name}`,
   thCase: "Przypadek",
   thFacility: "Placówka",
-  thQueue: "Kolejka",
-  queueDays: (days: number | null) =>
-    days === null ? "Brak danych" : days === 1 ? "1 dzień" : `${days} dni`,
+  thQueue: "Prognozowany czas oczekiwania",
+  queueMissing: "Brak danych",
   thUnit: "Komórka",
   thAddress: "Adres",
   urgent: "Pilny",
@@ -45,6 +46,7 @@ export const pl = {
   children: "dzieci",
   phone: "Telefon",
   loadMore: "Załaduj więcej wyników",
+  retryResults: "Ponów i załaduj wyniki",
   loadingMore: "Ładowanie...",
 
   // HomeContent (also used for FAQPage JSON-LD)
@@ -53,7 +55,7 @@ export const pl = {
     "Zaznacz województwo, w którym chcesz się leczyć. Możesz wybrać maksymalnie 5 województw jednocześnie.",
     "Wpisz nazwę świadczenia, np. rezonans magnetyczny, endoprotezoplastyka stawu kolanowego lub świadczenia z zakresu kardiologii, i wybierz je z listy podpowiedzi.",
     "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom.",
-    "Kliknij „Szukaj”. Wyniki są posortowane od najkrótszego średniego czasu oczekiwania i zawierają nazwę placówki, kategorię kolejki, adres oraz telefon.",
+    "Kliknij „Szukaj”. Wyniki zawierają prognozowany czas oczekiwania podany przez NFZ, nazwę placówki, kategorię kolejki, adres oraz telefon. Kolejność dotyczy poszczególnych zapytań do NFZ i nie jest wspólnym rankingiem wszystkich wyników.",
     "Zadzwoń do wybranej placówki, aby potwierdzić termin i zapisać się do kolejki. Na większość świadczeń potrzebne jest skierowanie.",
   ],
   homeCaseTitle: "Przypadek pilny a stabilny – co to znaczy?",
@@ -64,7 +66,7 @@ export const pl = {
   ],
   homeDataTitle: "Skąd pochodzą dane i jak często są aktualizowane?",
   homeDataParagraphs: [
-    "Terminy leczenia pochodzą z oficjalnych danych Narodowego Funduszu Zdrowia. Wyniki wyszukiwania pobieramy na bieżąco z publicznego API NFZ (api.nfz.gov.pl) w chwili kliknięcia „Szukaj” – nie przechowujemy ich i nie modyfikujemy.",
+    "Dane o kolejkach pochodzą z publicznego API Narodowego Funduszu Zdrowia i są pobierane podczas wyszukiwania za pośrednictwem serwera proxy.",
     "Informacje o kolejkach przekazują do NFZ same placówki, dlatego czas oczekiwania może się zmienić. Przed wizytą zawsze potwierdź termin telefonicznie w wybranej placówce.",
   ],
 

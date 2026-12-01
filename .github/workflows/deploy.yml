@@ -26,7 +26,15 @@ jobs:
           cache: npm
 
       - run: npm ci
-      - run: npm run build
+      - name: Build with NFZ proxy
+        env:
+          VITE_NFZ_PROXY_URL: ${{ vars.VITE_NFZ_PROXY_URL }}
+        run: |
+          if [ -z "$VITE_NFZ_PROXY_URL" ]; then
+            echo "Set the VITE_NFZ_PROXY_URL repository variable before deploying."
+            exit 1
+          fi
+          npm run build
 
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -9,6 +9,7 @@ interface ResultsTableProps {
   filters: SearchFilters;
   hasMoreApi?: boolean;
   loadingMore?: boolean;
+  apiError?: boolean;
   onLoadMore?: () => void;
 }
 
@@ -17,11 +18,13 @@ export function ResultsStatus({
   loading,
   loadingMore,
   results,
+  apiError,
 }: {
   searched: boolean;
   loading: boolean;
   loadingMore: boolean;
   results: TerminRecord[];
+  apiError: boolean;
 }) {
   const t = useT();
   const message = !searched
@@ -30,9 +33,11 @@ export function ResultsStatus({
       ? t.loading
       : loadingMore
         ? t.loadingMore
-        : results.length === 0
-          ? t.noResults
-          : t.resultsCount(results.length, capitalizeWords(results[0].sw));
+        : apiError
+          ? t.apiError
+          : results.length === 0
+            ? t.noResults
+            : t.resultsCount(results.length, capitalizeWords(results[0].sw));
 
   return (
     <div className="sr-only" role="status" aria-atomic="true">
@@ -58,6 +63,7 @@ export const ResultsTable = ({
   filters,
   hasMoreApi = false,
   loadingMore = false,
+  apiError = false,
   onLoadMore,
 }: ResultsTableProps) => {
   const [copied, setCopied] = useState(false);
@@ -79,14 +85,21 @@ export const ResultsTable = ({
     );
   }
 
-  if (results.length === 0) {
+  if (results.length === 0 && !hasMoreApi && !apiError) {
     return <div className="results-info">{t.noResults}</div>;
   }
 
-  const displayServiceName = capitalizeWords(results[0].sw);
+  const displayServiceName = capitalizeWords(
+    results[0]?.sw ?? filters.swiadczenie,
+  );
 
   return (
     <div className="results">
+      {apiError && (
+        <p className="results-info" role="alert">
+          {t.apiError}
+        </p>
+      )}
       <div className="results-header">
         <button className="copy-btn" onClick={handleCopy} title={t.copyTitle}>
           {copied ? t.copiedBtn : t.copyBtn}
@@ -139,7 +152,7 @@ export const ResultsTable = ({
                       <span aria-hidden="true">↗</span>
                     </a>
                   </td>
-                  <td className="termin">{t.queueDays(r.sredni_czas)}</td>
+                  <td className="termin">{r.pcus ?? t.queueMissing}</td>
                   <td>
                     {capitalizeWords(r.komorka)}
                     {r.dzieci && (
@@ -186,7 +199,7 @@ export const ResultsTable = ({
           return (
             <div className="result-card" key={i}>
               <div className="card-termin">
-                <span>{t.queueDays(r.sredni_czas)}</span>
+                <span>{r.pcus ?? t.queueMissing}</span>
                 <span
                   className={`card-badge ${
                     r.kat === "PRZYPADEK PILNY" ? "pilny" : "stabilny"
@@ -273,6 +286,8 @@ export const ResultsTable = ({
                 <span className="spinner" />
                 {t.loadingMore}
               </>
+            ) : apiError ? (
+              t.retryResults
             ) : (
               t.loadMore
             )}

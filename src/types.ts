@@ -9,8 +9,7 @@ export interface TerminRecord {
   dzieci: boolean;
   oczekujacy: number;
   skresleni: number;
-  sredni_czas: number | null; // Średni czas oczekiwania (dni), null oznacza brak danych
-  termin: string; // Pierwszy wolny termin (data)
+  pcus: string | null; // Prognozowany czas podany przez NFZ, bez przeliczania jednostek
   data_info: string;
 }
 
@@ -33,12 +32,12 @@ export interface SearchFilters {
 
 export interface QueueAttributes {
   case: number;
-  benefit: string;
-  provider: string;
-  place: string;
-  address: string;
-  locality: string;
-  phone: string;
+  benefit: string | null;
+  provider: string | null;
+  place: string | null;
+  address: string | null;
+  locality: string | null;
+  phone: string | null;
   "benefits-for-children": string | null;
   "age-range": string | null;
   statistics?: {
@@ -48,13 +47,16 @@ export interface QueueAttributes {
       "average-period"?: number | null;
       update: string;
     } | null;
-    "computed-data": null;
+    "computed-data"?: {
+      "average-period"?: number | null;
+      update?: string | null;
+    } | null;
   } | null;
   dates: {
     applicable: boolean;
-    date: string;
-    "date-situation-as-at": string;
-  };
+    pcus: string | null;
+    "date-situation-as-at": string | null;
+  } | null;
 }
 
 export interface QueueEntry {

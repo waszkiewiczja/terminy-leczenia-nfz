@@ -30,15 +30,15 @@ export const en: typeof pl = {
   // ResultsTable
   loading: "Loading...",
   noResults: "No results found. Try different search criteria.",
+  apiError: "Some or all NFZ results could not be loaded. Please try again.",
   copyBtn: "Copy",
   copiedBtn: "Copied!",
   copyTitle: "Copy results link",
   resultsCount: (n: number, name: string) => `Found: ${n} results – ${name}`,
   thCase: "Case",
   thFacility: "Facility",
-  thQueue: "Queue",
-  queueDays: (days: number | null) =>
-    days === null ? "No data" : days === 1 ? "1 day" : `${days} days`,
+  thQueue: "Estimated waiting time",
+  queueMissing: "No data",
   thUnit: "Unit",
   thAddress: "Address",
   urgent: "Urgent",
@@ -46,6 +46,7 @@ export const en: typeof pl = {
   children: "children",
   phone: "Phone",
   loadMore: "Load more results",
+  retryResults: "Retry and load results",
   loadingMore: "Loading...",
 
   // HomeContent (also used for FAQPage JSON-LD)
@@ -54,7 +55,7 @@ export const en: typeof pl = {
     "Select the province where you want to be treated. You can select up to 5 provinces at once.",
     "Type the name of the service, e.g. magnetic resonance imaging (rezonans magnetyczny), knee replacement (endoprotezoplastyka stawu kolanowego) or cardiology, and pick it from the suggestions.",
     "Optionally narrow the results down to a city, a specific facility or services for children.",
-    "Click “Search”. Results are sorted from the shortest average waiting time and include the facility name, queue category, address and phone number.",
+    "Click “Search”. Results include the NFZ estimated waiting time, facility name, queue category, address and phone number. Ordering follows each individual NFZ query, not a combined ranking.",
     "Call the selected facility to confirm the date and join the queue. Most services require a referral.",
   ],
   homeCaseTitle: "Urgent vs. stable case – what does it mean?",
@@ -65,7 +66,7 @@ export const en: typeof pl = {
   ],
   homeDataTitle: "Where does the data come from and how often is it updated?",
   homeDataParagraphs: [
-    "Treatment dates come from official data of the National Health Fund (NFZ). Search results are fetched live from the public NFZ API (api.nfz.gov.pl) when you click “Search” – we neither store nor modify them.",
+    "Queue data comes from the public National Health Fund (NFZ) API and is fetched during a search through a proxy server.",
     "The lists of services, cities and facilities used in suggestions are updated automatically once a week based on files published by NFZ at terminyleczenia.nfz.gov.pl.",
     "Queue information is reported to NFZ by the facilities themselves, so waiting times may change. Always confirm the date by phone with the selected facility before your visit.",
   ],
