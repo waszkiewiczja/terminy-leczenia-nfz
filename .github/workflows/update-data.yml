@@ -11,8 +11,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: update-data
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -28,28 +28,28 @@ jobs:
       - run: npm ci
 
       - name: Download latest data from NFZ
-        run: node scripts/download.js | tee download-output.txt
+        run: node scripts/download.js
+
+      - name: Convert Excel to JSON
+        run: |
+          node scripts/convert.js
+          node scripts/convert.js --check
 
       - name: Check if data changed
         id: check
         run: |
-          if grep -q "DATA_CHANGED=true" download-output.txt; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
+          git add dane/ public/dane/meta.json public/dane/service-codes.json public/dane/providers-by-city.json
+          if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
-          rm download-output.txt
-
-      - name: Convert Excel to JSON
-        if: steps.check.outputs.changed == 'true'
-        run: node scripts/convert.js
 
       - name: Verify service code catalog
         if: steps.check.outputs.changed == 'true'
         run: node --test tests/service-codes.test.mjs
 
       - name: Build app
-        if: steps.check.outputs.changed == 'true'
         env:
           VITE_NFZ_PROXY_URL: ${{ vars.VITE_NFZ_PROXY_URL }}
         run: |
@@ -64,18 +64,15 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add dane/ public/dane/meta.json public/dane/service-codes.json public/dane/providers-by-city.json
-          git commit -m "chore: update NFZ data $(date +%Y-%m-%d)" || exit 0
+          git commit -m "chore: update NFZ data $(date +%Y-%m-%d)"
           git push
 
       - name: Deploy to GitHub Pages
-        if: steps.check.outputs.changed == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist
 
       - name: Deploy
-        if: steps.check.outputs.changed == 'true'
         uses: actions/deploy-pages@v4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

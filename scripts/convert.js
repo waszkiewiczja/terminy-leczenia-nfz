@@ -70,6 +70,7 @@ export async function collectData(
   daneDir = "dane",
   {
     readDirectory = fs.readdirSync,
+    expectedProvinces,
     readWorkbook = async (file) =>
       read(await fs.promises.readFile(file), {
         cellDates: true,
@@ -111,6 +112,24 @@ export async function collectData(
       ),
     );
     const { row: headerRow, columns } = findColumns(rows, file);
+    const expectedProvince = expectedProvinces?.[file];
+    if (expectedProvinces && !expectedProvince) {
+      throw new Error(`${file}: unexpected province file`);
+    }
+    const headers = rows[headerRow].map((value) =>
+      typeof value === "string" ? value.trim().replace(/\s+/gu, " ") : "",
+    );
+    const provinceCodeCol = headers.indexOf("Kod OW NFZ");
+    const provinceNameCol = headers.indexOf("Nazwa województwa");
+    if (
+      expectedProvince &&
+      (provinceCodeCol < 0 ||
+        provinceNameCol < 0 ||
+        provinceCodeCol !== headers.lastIndexOf("Kod OW NFZ") ||
+        provinceNameCol !== headers.lastIndexOf("Nazwa województwa"))
+    ) {
+      throw new Error(`${file}: missing or duplicate province headers`);
+    }
     const codeCol = columns["Kod świadczenia"];
     const nameCol = columns["Nazwa świadczenia"];
     const cities = new Set();
@@ -123,6 +142,24 @@ export async function collectData(
       const codeCell = readCell(sheet, i, codeCol);
       const nameCell = readCell(sheet, i, nameCol);
       if (codeCell.value != null || nameCell.value != null) {
+        if (expectedProvince) {
+          const provinceCode = String(
+            metadataValue(readCell(sheet, i, provinceCodeCol)),
+          )
+            .trim()
+            .padStart(2, "0");
+          const provinceName = String(
+            metadataValue(readCell(sheet, i, provinceNameCol)),
+          )
+            .trim()
+            .toUpperCase();
+          if (
+            provinceCode !== expectedProvince.code ||
+            provinceName !== expectedProvince.name
+          ) {
+            throw new Error(`${file}: unexpected province in row ${i + 1}`);
+          }
+        }
         const pair = readServicePair(codeCell, nameCell);
         if (pair) {
           pairs.push(pair);
@@ -202,22 +239,23 @@ async function main() {
     if (
       !providersOnly &&
       (!fs.existsSync(metaPath) ||
-        JSON.stringify(
-          JSON.parse(fs.readFileSync(metaPath, "utf8")).services,
-        ) !== JSON.stringify(meta.services))
+        JSON.stringify(JSON.parse(fs.readFileSync(metaPath, "utf8"))) !==
+          JSON.stringify(meta))
     ) {
-      throw new Error(`${metaPath}: service names missing or out of date`);
+      throw new Error(`${metaPath}: missing or out of date`);
     }
     if (
       !providersOnly &&
       (!fs.existsSync(catalogPath) ||
-        fs.readFileSync(catalogPath, "utf8") !== output)
+        JSON.stringify(JSON.parse(fs.readFileSync(catalogPath, "utf8"))) !==
+          output)
     ) {
       throw new Error(`${catalogPath}: missing or out of date`);
     }
     if (
       !fs.existsSync(providersPath) ||
-      fs.readFileSync(providersPath, "utf8") !== providersOutput
+      JSON.stringify(JSON.parse(fs.readFileSync(providersPath, "utf8"))) !==
+        providersOutput
     ) {
       throw new Error(`${providersPath}: missing or out of date`);
     }
