@@ -146,6 +146,7 @@ export function trackSearch(filters: SearchFilters, meta: Meta): void {
 
   const parameters: Record<string, string> = {
     search_children: filters.dzieci ? "yes" : "no",
+    search_urgent: filters.pilny ? "yes" : "no",
   };
   addTextParameters(parameters, "search_term", filters.swiadczenie);
   const provinces = [...new Set(filters.wojewodztwo)]

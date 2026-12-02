@@ -5,7 +5,7 @@ export function PolitykaPrywatnosciPage() {
     <main className="legal-page">
       <article>
         <h1>Polityka prywatności serwisu terminy-leczenia-nfz.pl</h1>
-        <p className="legal-updated">Data ostatniej aktualizacji: 01.12.2026</p>
+        <p className="legal-updated">Data ostatniej aktualizacji: 02.12.2026</p>
 
         <h2>1. Administrator danych</h2>
         <p>
@@ -72,11 +72,12 @@ export function PolitykaPrywatnosciPage() {
         <p>
           Po wyrażeniu zgody Serwis używa Google Analytics 4 do pomiaru odsłon i
           wyszukiwań, w tym wybranego świadczenia, województw, miejscowości,
-          placówki i opcji dla dzieci. Wyszukiwania mogą ujawniać informacje o
-          zdrowiu. Google Analytics używa plików cookie i przetwarza dane
-          techniczne, w tym adres IP. Decyzję można zmienić lub wycofać w
-          ustawieniach analityki w stopce. Wybór jest zapisywany w pamięci
-          przeglądarki. Odmowa nie uniemożliwia korzystania z Serwisu.
+          placówki, opcji dla dzieci i kategorii przypadku (pilny lub stabilny).
+          Wyszukiwania mogą ujawniać informacje o zdrowiu. Google Analytics
+          używa plików cookie i przetwarza dane techniczne, w tym adres IP.
+          Decyzję można zmienić lub wycofać w ustawieniach analityki w stopce.
+          Wybór jest zapisywany w pamięci przeglądarki. Odmowa nie uniemożliwia
+          korzystania z Serwisu.
         </p>
 
         <h2>7. Prawa Użytkownika</h2>
