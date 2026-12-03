@@ -86,7 +86,7 @@ export const Footer = () => {
   return (
     <footer className="site-footer">
       <article>
-        <h2>Terminy leczenia NFZ aktualne dane</h2>
+        <h2>Wyszukiwarka Terminy Leczenia NFZ</h2>
         <img
           className="site-footer-logo"
           src={footerLogoSrc}

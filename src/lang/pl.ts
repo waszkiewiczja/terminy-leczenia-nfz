@@ -6,7 +6,7 @@ export const pl = {
 
   // AppTitle
   appAlt: "Logo Terminy Leczenia NFZ",
-  appH1: "Aktualne Terminy Leczenia NFZ",
+  appH1: "Terminy Leczenia NFZ",
   appLead:
     "Sprawdź aktualne terminy leczenia NFZ w Polsce i znajdź najbliższy wolny termin wizyty lub zabiegu filtrując według województwa i świadczenia, oraz opcjonalnie miasta czy placówki.",
 
@@ -60,8 +60,9 @@ export const pl = {
   homeHowTitle: "Jak sprawdzić terminy leczenia NFZ?",
   homeHowSteps: [
     "Wybierz jedno województwo, w którym chcesz się leczyć.",
-    "Wpisz nazwę świadczenia, np. rezonans magnetyczny, lub kod świadczenia NFZ i wybierz je z listy podpowiedzi.",
-    "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom. Domyślnie wyszukiwane są przypadki stabilne; zaznacz „Przypadek pilny”, aby wyszukać przypadki pilne.",
+    "Wpisz nazwę świadczenia, np. otolaryngolog, lub numer świadczenia NFZ i wybierz je z listy podpowiedzi.",
+    "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom.",
+    "Domyślnie wyszukiwane są przypadki stabilne; zaznacz „Przypadek pilny”, aby wyszukać przypadki pilne.",
     "Kliknij „Szukaj”. Wyniki są sortowane według prognozowanego czasu oczekiwania podanego przez NFZ.",
     "Zadzwoń do wybranej placówki, aby potwierdzić termin i zapisać się do kolejki. Na większość świadczeń potrzebne jest skierowanie.",
   ],
@@ -69,9 +70,10 @@ export const pl = {
   homeCaseParagraphs: [
     "Przy każdym wyniku podajemy kategorię medyczną kolejki: przypadek pilny albo przypadek stabilny. Placówki prowadzą dla nich osobne listy oczekujących, dlatego ta sama poradnia może mieć dwa różne czasy oczekiwania.",
     "Przypadek pilny dotyczy sytuacji, w których zwłoka w leczeniu może doprowadzić do szybkiego pogorszenia stanu zdrowia. Pacjenci z tej kategorii otrzymują termin wcześniej niż pacjenci stabilni.",
-    "Przypadek stabilny obejmuje pozostałe sytuacje, w których leczenie można bezpiecznie zaplanować w dłuższym terminie. O kategorii decyduje się na podstawie kryteriów medycznych – lekarz kierujący może oznaczyć skierowanie jako pilne, a placówka kwalifikuje pacjenta przy zapisie.",
+    "Przypadek stabilny obejmuje pozostałe sytuacje, w których leczenie można bezpiecznie zaplanować w dłuższym terminie. O kategorii decyduje się na podstawie kryteriów medycznych. Lekarz kierujący może oznaczyć skierowanie jako pilne, a placówka kwalifikuje pacjenta przy zapisie.",
   ],
-  homeDataTitle: "Skąd pochodzą dane i jak często są aktualizowane?",
+  homeDataTitle:
+    "Skąd pochodzą dane o terminach leczenia i jak często są aktualizowane?",
   homeDataParagraphs: [
     "Dane o kolejkach pochodzą z publicznego API Narodowego Funduszu Zdrowia i są pobierane podczas wyszukiwania.",
     "Informacje o kolejkach przekazują do NFZ same placówki, dlatego czas oczekiwania może się zmienić. Zawsze potwierdź termin telefonicznie w wybranej placówce.",
