@@ -13,8 +13,8 @@ export const pl = {
   // SearchForm
   labelWojewodztwo: "Województwo",
   labelSwiadczenie: "Jakiego świadczenia szukasz?",
-  servicePlaceholder: "Wpisz nazwę lub kod świadczenia NFZ...",
-  serviceCodesLabel: "Kody NFZ",
+  servicePlaceholder: "Wpisz nazwę lub numer świadczenia NFZ...",
+  serviceCodesLabel: "Numer świadczenia",
   serviceCodesUnavailable:
     "Nie udało się wczytać kodów świadczeń. Możesz wyszukiwać po nazwie.",
   labelMiejscowosc: "Miejscowość (opcjonalne)",
@@ -38,8 +38,8 @@ export const pl = {
   noResults: "Brak wyników. Zmień kryteria wyszukiwania.",
   apiError: "Nie udało się pobrać wszystkich wyników z NFZ. Spróbuj ponownie.",
   copyBtn: "Kopiuj (udostępnij)",
-  copiedBtn: "Skopiowano!",
-  copyTitle: "Kopiuj wyszukiwanie",
+  copiedBtn: "Skopiowano link",
+  copyTitle: "Kopiuj wyszukiwanie - udostępnij wyniki",
   resultsCount: (n: number, name: string) =>
     `Znaleziono: ${n} wyników - ${name}`,
   thCase: "Przypadek",
