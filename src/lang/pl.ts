@@ -28,7 +28,7 @@ export const pl = {
   clearField: "Wyczyść pole",
   toggleSuggestions: "Pokaż lub ukryj podpowiedzi",
   moreSuggestions: (n: number) => `...i ${n} więcej — wpisz więcej znaków`,
-  labelPilny: "Przypadek pilny",
+  labelPilny: "Przypadek pilny (opcjonalne)",
   labelDzieci: "Świadczenia udzielane dzieciom (opcjonalne)",
   btnSearch: "Szukaj",
   btnSearching: "Szukam...",

@@ -13,6 +13,25 @@ interface ResultsTableProps {
   onLoadMore?: () => void;
 }
 
+function ExternalLinkIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="0.8em"
+      height="0.8em"
+      viewBox="0 0 22 22"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d="M13 5H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8" />
+      <path d="M15 3h6v6M21 3 10 14" />
+    </svg>
+  );
+}
+
 export function ResultsStatus({
   searched,
   loading,
@@ -165,7 +184,7 @@ export const ResultsTable = ({
                       aria-label={`Google: ${formatProviderDisplayName(r.swiadczeniodawca)}`}
                       title={`Wyszukaj: ${formatProviderDisplayName(r.swiadczeniodawca)} ${capitalizeWords(r.miasto)}`}
                     >
-                      <span aria-hidden="true">↗</span>
+                      <ExternalLinkIcon />
                     </a>
                   </td>
                   <td className="termin">{r.pcus ?? t.queueMissing}</td>
@@ -241,7 +260,7 @@ export const ResultsTable = ({
                       aria-label={`Google: ${formatProviderDisplayName(r.swiadczeniodawca)}`}
                       title={`Google: ${formatProviderDisplayName(r.swiadczeniodawca)}`}
                     >
-                      <span aria-hidden="true">↗</span>
+                      <ExternalLinkIcon />
                     </a>
                   </span>
                 </div>
