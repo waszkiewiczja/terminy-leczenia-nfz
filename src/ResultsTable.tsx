@@ -19,7 +19,7 @@ function ExternalLinkIcon() {
       aria-hidden="true"
       width="0.8em"
       height="0.8em"
-      viewBox="0 0 22 22"
+      viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
       strokeWidth="2"
