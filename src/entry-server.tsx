@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { renderToString } from "react-dom/server";
 import { StaticRouter, Routes, Route, Outlet } from "react-router";
 import App from "./App.tsx";
+import { fixedServicePages } from "./fixedServicePages.ts";
 import { Statystyka } from "./statystyka/Statystyka.tsx";
 import { RegulaminPage } from "./RegulaminPage.tsx";
 import { PolitykaPrywatnosciPage } from "./PolitykaPrywatnosciPage.tsx";
@@ -31,6 +32,13 @@ export function render(url: string, lang: Lang = "pl"): string {
           <Routes>
             <Route element={<Layout />}>
               <Route path="/" element={<App />} />
+              {fixedServicePages.map((page) => (
+                <Route
+                  key={page.path}
+                  path={page.path}
+                  element={<App key={page.path} fixedPage={page} />}
+                />
+              ))}
               <Route path="/statystyka" element={<Statystyka />} />
               <Route path="/regulamin" element={<RegulaminPage />} />
               <Route

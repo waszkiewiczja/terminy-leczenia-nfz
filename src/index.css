@@ -37,6 +37,7 @@ body {
 
 .app-nav {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 0.25rem;
@@ -117,7 +118,9 @@ body {
   color: #1a56db;
   font-size: 1rem;
   cursor: pointer;
-  transition: background 0.12s, border-color 0.12s;
+  transition:
+    background 0.12s,
+    border-color 0.12s;
 }
 
 .page-btn:hover:not(:disabled) {

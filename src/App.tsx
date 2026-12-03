@@ -12,6 +12,7 @@ import type { ComboState } from "./functions/fetchPage";
 import { INITIAL_META } from "./functions/initialMeta";
 import { setMetaTag } from "./functions/setMetaTag";
 import { toTitleCase } from "./functions/toTitleCase";
+import type { FixedServicePage } from "./fixedServicePages.ts";
 import "./App.css";
 
 const EMPTY_FILTERS: SearchFilters = {
@@ -23,9 +24,13 @@ const EMPTY_FILTERS: SearchFilters = {
   szpital: "",
 };
 
-function App() {
+function App({ fixedPage }: { fixedPage?: FixedServicePage }) {
+  const fixedService = fixedPage?.service;
   const [meta, setMeta] = useState<Meta>(INITIAL_META);
-  const [filters, setFilters] = useState<SearchFilters>(EMPTY_FILTERS);
+  const [filters, setFilters] = useState<SearchFilters>(() => ({
+    ...EMPTY_FILTERS,
+    swiadczenie: fixedService ?? "",
+  }));
   const [paramsLoaded, setParamsLoaded] = useState(false);
   const [results, setResults] = useState<TerminRecord[]>([]);
   const [loading, setLoading] = useState(false);
@@ -103,20 +108,26 @@ function App() {
   }, []);
 
   useEffect(() => {
-    const initialFilters = filtersFromParams();
+    const initialFilters = filtersFromParams(fixedService);
     if (initialFilters) setFilters(initialFilters);
     setParamsLoaded(true);
-  }, []);
+  }, [fixedService]);
 
   useEffect(() => {
-    if (paramsLoaded && filtersFromParams() && !autoSearchDone.current) {
+    const initialFilters = filtersFromParams(fixedService);
+    if (
+      paramsLoaded &&
+      initialFilters?.wojewodztwo.length === 1 &&
+      filters.wojewodztwo.length === 1 &&
+      !autoSearchDone.current
+    ) {
       autoSearchDone.current = true;
       search();
     }
-  }, [paramsLoaded, search]);
+  }, [fixedService, filters.wojewodztwo, paramsLoaded, search]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
+    if (typeof window === "undefined" || fixedService) return;
 
     const params = new URLSearchParams(window.location.search);
     const service = params.get("s")?.trim() ?? "";
@@ -132,17 +143,18 @@ function App() {
 
     setMetaTag("property", "og:title", dynamicTitle);
     setMetaTag("name", "twitter:title", dynamicTitle);
-  }, []);
+  }, [fixedService]);
 
   return (
     <main className="app">
-      <AppTitle />
+      <AppTitle title={fixedPage?.title} lead={fixedPage?.lead} />
       <SearchForm
         meta={meta}
         filters={filters}
         onFiltersChange={setFilters}
         onSearch={search}
         loading={loading}
+        fixedService={Boolean(fixedService)}
       />
       <ResultsStatus
         searched={searched}
@@ -162,7 +174,11 @@ function App() {
           onLoadMore={loadMore}
         />
       )}
-      <HomeContent />
+      <HomeContent
+        fixedServiceName={fixedPage?.name}
+        howTitle={fixedPage?.howTitle}
+        dataTitle={fixedPage?.dataTitle}
+      />
     </main>
   );
 }

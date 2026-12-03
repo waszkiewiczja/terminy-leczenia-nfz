@@ -38,6 +38,7 @@ export interface SearchFormProps {
   onSearch: () => void;
   loading: boolean;
   serviceCodes?: Record<string, string[]>;
+  fixedService?: boolean;
 }
 
 type LoadedCodes = {
@@ -105,6 +106,7 @@ export const SearchForm = ({
   onSearch,
   loading,
   serviceCodes,
+  fixedService = false,
 }: SearchFormProps) => {
   const lang = useLang();
   const t = useT();
@@ -135,7 +137,7 @@ export const SearchForm = ({
   }, []);
 
   useEffect(() => {
-    if (serviceCodes || !meta.services.length) return;
+    if (fixedService || serviceCodes || !meta.services.length) return;
     const controller = new AbortController();
     const services = meta.services;
     loadServiceCodes(services, controller.signal)
@@ -148,7 +150,7 @@ export const SearchForm = ({
           setLoadedCodes({ services, codes: {}, failed: true });
       });
     return () => controller.abort();
-  }, [meta.services, serviceCodes]);
+  }, [fixedService, meta.services, serviceCodes]);
 
   const currentLoadedCodes =
     loadedCodes?.services === meta.services ? loadedCodes : null;
@@ -222,35 +224,49 @@ export const SearchForm = ({
 
       <div className="form-row">
         <div>
-          <Autocomplete
-            required
-            label={
-              <>
-                {t.labelSwiadczenie}
-                <span className="required-asterisk" aria-hidden="true">
-                  {" "}
-                  *
-                </span>
-                <span className="sr-only"> {t.requiredField}</span>
-              </>
-            }
-            options={meta.services}
-            value={filters.swiadczenie}
-            onChange={(v) => update({ swiadczenie: v })}
-            placeholder={t.servicePlaceholder}
-            describedBy={serviceCodesFailed ? serviceHintId : undefined}
-            displayTransform={capitalizeWords}
-            matchesOption={(name, query) =>
-              name.toLowerCase().includes(query.toLowerCase()) ||
-              (codes[name] ?? []).some((code) => code.includes(query))
-            }
-            getOptionDescription={(name) =>
-              codes[name]?.length
-                ? `${t.serviceCodesLabel}: ${codes[name].join(", ")}`
-                : null
-            }
-          />
-          {serviceCodesFailed && (
+          {fixedService ? (
+            <div className="autocomplete">
+              <label htmlFor={serviceHintId}>{t.labelSwiadczenie}</label>
+              <div className="autocomplete-input-wrap">
+                <input
+                  id={serviceHintId}
+                  type="text"
+                  value={capitalizeWords(filters.swiadczenie)}
+                  readOnly
+                />
+              </div>
+            </div>
+          ) : (
+            <Autocomplete
+              required
+              label={
+                <>
+                  {t.labelSwiadczenie}
+                  <span className="required-asterisk" aria-hidden="true">
+                    {" "}
+                    *
+                  </span>
+                  <span className="sr-only"> {t.requiredField}</span>
+                </>
+              }
+              options={meta.services}
+              value={filters.swiadczenie}
+              onChange={(v) => update({ swiadczenie: v })}
+              placeholder={t.servicePlaceholder}
+              describedBy={serviceCodesFailed ? serviceHintId : undefined}
+              displayTransform={capitalizeWords}
+              matchesOption={(name, query) =>
+                name.toLowerCase().includes(query.toLowerCase()) ||
+                (codes[name] ?? []).some((code) => code.includes(query))
+              }
+              getOptionDescription={(name) =>
+                codes[name]?.length
+                  ? `${t.serviceCodesLabel}: ${codes[name].join(", ")}`
+                  : null
+              }
+            />
+          )}
+          {!fixedService && serviceCodesFailed && (
             <p id={serviceHintId} className="form-hint">
               {t.serviceCodesUnavailable}
             </p>

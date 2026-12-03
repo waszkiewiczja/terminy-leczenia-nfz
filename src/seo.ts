@@ -1,6 +1,7 @@
 import { pl } from "./lang/pl";
 import { en } from "./lang/en";
 import type { Lang } from "./lang/LangContext";
+import { fixedServicePages } from "./fixedServicePages.ts";
 
 export const SITE_URL = "https://terminy-leczenia-nfz.pl";
 
@@ -25,6 +26,14 @@ export const seoRoutes: SeoRoute[] = [
     description:
       "Sprawdź aktualne terminy leczenia NFZ. Znajdź najszybszy wolny termin u specjalisty, na zabieg lub badanie w swoim województwie. Dane prosto z NFZ.",
   },
+  ...fixedServicePages.map(
+    (page): SeoRoute => ({
+      path: page.path,
+      lang: "pl",
+      title: page.seoTitle,
+      description: page.description,
+    }),
+  ),
   {
     path: "/statystyka",
     lang: "pl",

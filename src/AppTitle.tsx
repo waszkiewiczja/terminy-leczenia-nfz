@@ -1,7 +1,13 @@
 import { useLang, useT } from "./lang/LangContext";
 import "./AppTitle.css";
 
-export const AppTitle = () => {
+export const AppTitle = ({
+  title,
+  lead,
+}: {
+  title?: string;
+  lead?: string;
+}) => {
   const lang = useLang();
   const t = useT();
   const homeHref = lang === "en" ? "/en/" : "/";
@@ -16,9 +22,9 @@ export const AppTitle = () => {
             alt={t.appAlt}
           />
         </a>
-        <h1>{t.appH1}</h1>
+        <h1>{title ?? t.appH1}</h1>
       </div>
-      <p className="app-title-lead">{t.appLead}</p>
+      <p className="app-title-lead">{lead ?? t.appLead}</p>
     </div>
   );
 };

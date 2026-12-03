@@ -3,6 +3,29 @@ import { Link } from "react-router-dom";
 import { AnalyticsSettings } from "./AnalyticsSettings";
 import "./Footer.css";
 
+const ServiceLinks = ({ lang }: { lang: "pl" | "en" }) => (
+  <nav
+    className="site-footer-service-links"
+    aria-label={lang === "pl" ? "Terminy badań" : "Treatment dates"}
+  >
+    <a href="/" hrefLang="pl">
+      {lang === "pl" ? "Terminy leczenia NFZ" : "NFZ treatment dates"}
+    </a>
+    <span aria-hidden="true">|</span>
+    <a href="/rezonans-magnetyczny/" hrefLang="pl">
+      {lang === "pl" ? "Rezonans magnetyczny" : "MRI"}
+    </a>
+    <span aria-hidden="true">|</span>
+    <a href="/gastroskopia/" hrefLang="pl">
+      {lang === "pl" ? "Gastroskopia" : "Gastroscopy"}
+    </a>
+    <span aria-hidden="true">|</span>
+    <a href="/kolonoskopia/" hrefLang="pl">
+      {lang === "pl" ? "Kolonoskopia" : "Colonoscopy"}
+    </a>
+  </nav>
+);
+
 export const Footer = () => {
   const lang = useLang();
   const footerLogoSrc = `${import.meta.env.BASE_URL}terminy-leczenia-nfz.jpg`;
@@ -45,6 +68,7 @@ export const Footer = () => {
             This service is not an official website of the National Health Fund
             (NFZ) and is not affiliated with it.
           </p>
+          <ServiceLinks lang={lang} />
           <div className="site-footer-legal-links">
             <Link to="/en/regulamin/">Terms of service</Link>
             <span aria-hidden="true">|</span>
@@ -93,6 +117,7 @@ export const Footer = () => {
           Dane źródłowe pochodzą z oficjalnego portalu prowadzonego przez NFZ{" "}
           <a href="https://api.nfz.gov.pl/">https://api.nfz.gov.pl/</a>.
         </p>
+        <ServiceLinks lang={lang} />
         <div className="site-footer-legal-links">
           <Link to="/regulamin/">Regulamin</Link>
           <span aria-hidden="true">|</span>

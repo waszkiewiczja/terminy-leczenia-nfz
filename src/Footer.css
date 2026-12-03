@@ -124,6 +124,7 @@
   display: block;
 }
 
+.site-footer-service-links,
 .site-footer-legal-links {
   display: flex;
   flex-wrap: wrap;
@@ -135,16 +136,19 @@
   line-height: 1.7;
 }
 
+.site-footer-service-links a,
 .site-footer-legal-links a {
   color: #1a56db;
   text-decoration: none;
   font-weight: 600;
 }
 
+.site-footer-service-links a:hover,
 .site-footer-legal-links a:hover {
   text-decoration: underline;
 }
 
+.site-footer-service-links span,
 .site-footer-legal-links span {
   color: #94a3b8;
 }

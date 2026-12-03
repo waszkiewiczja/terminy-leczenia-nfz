@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from "react-dom/client";
 import { BrowserRouter, Routes, Route, Outlet } from "react-router-dom";
 import "./index.css";
 import App from "./App.tsx";
+import { fixedServicePages } from "./fixedServicePages.ts";
 import { Statystyka } from "./statystyka/Statystyka.tsx";
 import { RegulaminPage } from "./RegulaminPage.tsx";
 import { PolitykaPrywatnosciPage } from "./PolitykaPrywatnosciPage.tsx";
@@ -29,6 +30,13 @@ const app = (
       <Routes>
         <Route element={<Layout lang="pl" />}>
           <Route path="/" element={<App />} />
+          {fixedServicePages.map((page) => (
+            <Route
+              key={page.path}
+              path={page.path}
+              element={<App key={page.path} fixedPage={page} />}
+            />
+          ))}
           <Route path="/statystyka" element={<Statystyka />} />
           <Route path="/regulamin" element={<RegulaminPage />} />
           <Route

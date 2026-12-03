@@ -62,7 +62,7 @@ export const pl = {
     "Wybierz jedno województwo, w którym chcesz się leczyć.",
     "Wpisz nazwę świadczenia, np. rezonans magnetyczny, lub kod świadczenia NFZ i wybierz je z listy podpowiedzi.",
     "Opcjonalnie zawęź wyniki do miejscowości, konkretnej placówki lub świadczeń udzielanych dzieciom. Domyślnie wyszukiwane są przypadki stabilne; zaznacz „Przypadek pilny”, aby wyszukać przypadki pilne.",
-    "Kliknij „Szukaj”. Wyniki są sortowane według prognozowanego czasu oczekiwania podanego przez NFZ. Porównanie miesięcy i lat jest przybliżone, a po załadowaniu kolejnych wyników kolejność może się zmienić.",
+    "Kliknij „Szukaj”. Wyniki są sortowane według prognozowanego czasu oczekiwania podanego przez NFZ.",
     "Zadzwoń do wybranej placówki, aby potwierdzić termin i zapisać się do kolejki. Na większość świadczeń potrzebne jest skierowanie.",
   ],
   homeCaseTitle: "Przypadek pilny a stabilny – co to znaczy?",

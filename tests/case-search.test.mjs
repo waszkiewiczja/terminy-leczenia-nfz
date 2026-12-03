@@ -37,6 +37,13 @@ const { filtersFromParams } = await vite.ssrLoadModule(
 );
 const { SearchForm } = await vite.ssrLoadModule("/src/SearchForm.tsx");
 const { LangProvider } = await vite.ssrLoadModule("/src/lang/LangContext.tsx");
+const { fixedServicePages } = await vite.ssrLoadModule(
+  "/src/fixedServicePages.ts",
+);
+const MRI_SERVICE = "REZONANS MAGNETYCZNY";
+const { render, seoRoutes, buildHead, buildSitemap } = await vite.ssrLoadModule(
+  "/src/entry-server.tsx",
+);
 test.after(async () => {
   await vite.close();
   await rm(cacheDir, { recursive: true, force: true });
@@ -214,6 +221,216 @@ test("shared links restore the selected category and older links default to stab
   }
 });
 
+test("MRI page fixes the service while restoring and sharing other filters", () => {
+  const originalWindow = globalThis.window;
+  try {
+    globalThis.window = {
+      location: {
+        origin: "https://example.com",
+        pathname: "/rezonans-magnetyczny/",
+        search: "?s=INNE&w=MAZOWIECKIE&m=Warszawa&p=Plac%C3%B3wka&d=1&c=2",
+      },
+    };
+    const expected = { ...filters, dzieci: true, pilny: true };
+    assert.deepEqual(filtersFromParams(MRI_SERVICE), expected);
+    assert.deepEqual(buildCombos(expected)[0], {
+      caseType: 2,
+      province: "07",
+      benefit: MRI_SERVICE,
+      locality: "Warszawa",
+      provider: "Placówka",
+    });
+    const shared = new URL(buildShareUrl(expected));
+    assert.equal(shared.pathname, "/rezonans-magnetyczny/");
+    globalThis.window.location.search = shared.search;
+    assert.deepEqual(filtersFromParams(MRI_SERVICE), expected);
+    globalThis.window.location.search = "?w=MAZOWIECKIE&c=2";
+    assert.deepEqual(filtersFromParams(MRI_SERVICE), {
+      ...expected,
+      miejscowosc: "",
+      szpital: "",
+      dzieci: false,
+    });
+    globalThis.window.location.search = "";
+    assert.equal(filtersFromParams(), null);
+    assert.equal(filtersFromParams(MRI_SERVICE).swiadczenie, MRI_SERVICE);
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});
+
+test("MRI page prerenders the fixed service and dedicated SEO metadata", async () => {
+  const meta = JSON.parse(
+    await readFile(
+      new URL("../public/dane/meta.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  assert.ok(meta.services.includes(MRI_SERVICE));
+  const html = render("/rezonans-magnetyczny/");
+  assert.match(html, /<h1>Rezonans magnetyczny na NFZ – terminy<\/h1>/);
+  assert.match(html, /<input[^>]*readOnly=""[^>]*value="Rezonans Magnetyczny"/);
+  assert.match(html, /Świadczenie „Rezonans magnetyczny” jest już wybrane/);
+  assert.match(html, /href="\/en\/"/);
+  const route = seoRoutes.find((item) => item.path === "/rezonans-magnetyczny");
+  assert.ok(route);
+  assert.match(buildHead(route, "2026-01-01"), /rezonans-magnetyczny\//);
+  assert.match(buildSitemap("2026-01-01"), /rezonans-magnetyczny\//);
+  const home = render("/");
+  assert.doesNotMatch(home, /readOnly=""/);
+  assert.match(home, /role="combobox"/);
+});
+
+test("fixed-service pages do not appear in the navigation", () => {
+  for (const path of ["/", ...fixedServicePages.map((page) => page.path)]) {
+    const nav = render(path).match(/<nav\b[^>]*>.*?<\/nav>/)?.[0];
+    assert.ok(nav);
+    for (const page of fixedServicePages) {
+      assert.ok(!nav.includes(`href="${page.path}/"`));
+    }
+  }
+});
+
+test("footer links to the search and service pages above the legal links", () => {
+  const paths = [
+    "/",
+    "/rezonans-magnetyczny/",
+    "/gastroskopia/",
+    "/kolonoskopia/",
+  ];
+  for (const [page, lang] of [
+    ["/", "pl"],
+    ["/en/", "en"],
+  ]) {
+    const html = render(page, lang);
+    const footer = html.match(/<footer\b[^>]*>.*?<\/footer>/)?.[0];
+    assert.ok(footer);
+    const nav = footer.match(/<nav\b[^>]*>.*?<\/nav>/)?.[0];
+    assert.ok(nav);
+    const positions = paths.map((path) => nav.indexOf(`href="${path}"`));
+    assert.ok(positions.every((position) => position >= 0));
+    assert.deepEqual(
+      positions,
+      [...positions].sort((a, b) => a - b),
+    );
+    assert.equal(
+      (nav.match(/<span aria-hidden="true">\|<\/span>/g) ?? []).length,
+      3,
+    );
+    assert.ok(
+      footer.indexOf("</nav>") <
+        footer.indexOf('class="site-footer-legal-links"'),
+    );
+  }
+});
+
+test("each page has its own instructions heading", () => {
+  for (const [path, heading] of [
+    ["/", "Jak sprawdzić terminy leczenia NFZ?"],
+    ["/gastroskopia/", "Jak sprawdzić terminy gastroskopii na NFZ?"],
+    ["/kolonoskopia/", "Jak sprawdzić terminy kolonoskopii na NFZ?"],
+    [
+      "/rezonans-magnetyczny/",
+      "Jak sprawdzić terminy rezonansu magnetycznego na NFZ?",
+    ],
+  ]) {
+    assert.ok(render(path).includes(`<h2>${heading}</h2>`));
+  }
+  assert.ok(
+    render("/en/", "en").includes("<h2>How to check NFZ treatment dates?</h2>"),
+  );
+});
+
+test("each page has its own data source heading", () => {
+  for (const [path, heading] of [
+    ["/", "Skąd pochodzą dane i jak często są aktualizowane?"],
+    [
+      "/gastroskopia/",
+      "Skąd pochodzą dane o gastroskopii i jak często są aktualizowane?",
+    ],
+    [
+      "/kolonoskopia/",
+      "Skąd pochodzą dane o kolonoskopii i jak często są aktualizowane?",
+    ],
+    [
+      "/rezonans-magnetyczny/",
+      "Skąd pochodzą dane o rezonansie magnetycznym i jak często są aktualizowane?",
+    ],
+  ]) {
+    assert.ok(render(path).includes(`<h2>${heading}</h2>`));
+  }
+  assert.ok(
+    render("/en/", "en").includes(
+      "<h2>Where does the data come from and how often is it updated?</h2>",
+    ),
+  );
+});
+
+test("endoscopy pages fix their service and preserve the other search filters", () => {
+  const originalWindow = globalThis.window;
+  try {
+    for (const [pathname, service] of [
+      ["/kolonoskopia/", "KOLONOSKOPIA"],
+      ["/gastroskopia/", "GASTROSKOPIA"],
+    ]) {
+      globalThis.window = {
+        location: {
+          origin: "https://example.com",
+          pathname,
+          search: "?s=INNE&w=MAZOWIECKIE&m=Warszawa&p=Plac%C3%B3wka&d=1&c=2",
+        },
+      };
+      const expected = {
+        ...filters,
+        swiadczenie: service,
+        dzieci: true,
+        pilny: true,
+      };
+      assert.deepEqual(filtersFromParams(service), expected);
+      assert.equal(buildCombos(expected)[0].benefit, service);
+      const shared = new URL(buildShareUrl(expected));
+      assert.equal(shared.pathname, pathname);
+      globalThis.window.location.search = shared.search;
+      assert.deepEqual(filtersFromParams(service), expected);
+      globalThis.window.location.search = "?w=MAZOWIECKIE";
+      assert.equal(filtersFromParams(service).swiadczenie, service);
+    }
+  } finally {
+    if (originalWindow === undefined) delete globalThis.window;
+    else globalThis.window = originalWindow;
+  }
+});
+
+test("endoscopy pages prerender correct content and SEO without new menu links", async () => {
+  const meta = JSON.parse(
+    await readFile(
+      new URL("../public/dane/meta.json", import.meta.url),
+      "utf8",
+    ),
+  );
+  for (const [path, service, name] of [
+    ["/kolonoskopia", "KOLONOSKOPIA", "Kolonoskopia"],
+    ["/gastroskopia", "GASTROSKOPIA", "Gastroskopia"],
+  ]) {
+    assert.ok(meta.services.includes(service));
+    const page = fixedServicePages.find((item) => item.path === path);
+    assert.equal(page?.service, service);
+    const html = render(`${path}/`);
+    assert.ok(html.includes(`<h1>${name} na NFZ – terminy</h1>`));
+    assert.ok(html.includes(`readOnly="" value="${name}"`));
+    assert.ok(html.includes(`Świadczenie „${name}” jest już wybrane.`));
+    assert.match(html, /href="\/en\/"/);
+    const nav = html.match(/<nav\b[^>]*>.*?<\/nav>/)?.[0];
+    assert.ok(nav);
+    assert.doesNotMatch(nav, /href="\/(?:kolonoskopia|gastroskopia)\//);
+    const route = seoRoutes.find((item) => item.path === path);
+    assert.ok(route);
+    assert.ok(buildHead(route, "2026-01-01").includes(`${path}/`));
+    assert.ok(buildSitemap("2026-01-01").includes(`${path}/`));
+  }
+});
+
 test("urgent checkbox precedes children and reflects the selection in both languages", () => {
   const meta = {
     wojewodztwa: [],
@@ -242,7 +459,9 @@ test("urgent checkbox precedes children and reflects the selection in both langu
         ),
       );
       const urgentLabel = html.match(
-        new RegExp(`<label><input type="checkbox"([^>]*)/>${urgent}</label>`),
+        new RegExp(
+          `<label><input type="checkbox"([^>]*)/>${urgent}[^<]*</label>`,
+        ),
       );
       assert.ok(urgentLabel);
       assert.equal(urgentLabel[1].includes("checked"), pilny);

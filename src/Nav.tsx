@@ -1,6 +1,7 @@
 import React from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { useLang, useT } from "./lang/LangContext";
+import { fixedServicePages } from "./fixedServicePages.ts";
 
 // GitHub Pages redirects paths without a trailing slash (301).
 const withSlash = (path: string) => (path.endsWith("/") ? path : `${path}/`);
@@ -10,9 +11,15 @@ export const Nav: React.FC = () => {
   const t = useT();
   const location = useLocation();
   const prefix = lang === "en" ? "/en" : "";
+  const isFixedServicePage = fixedServicePages.some(
+    (page) => withSlash(page.path) === withSlash(location.pathname),
+  );
   const switchHref = withSlash(
     lang === "pl"
-      ? "/en" + (location.pathname === "/" ? "" : location.pathname)
+      ? "/en" +
+          (location.pathname === "/" || isFixedServicePage
+            ? ""
+            : location.pathname)
       : location.pathname.replace(/^\/en/, "") || "/",
   );
 
@@ -21,6 +28,7 @@ export const Nav: React.FC = () => {
       <NavLink
         to={lang === "en" ? "/en/" : "/"}
         end
+        reloadDocument={isFixedServicePage}
         className={({ isActive }) =>
           "app-nav-link" + (isActive ? " active" : "")
         }
